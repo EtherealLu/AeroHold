@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AeroHold · 页面索引</title>
+<style>
+  body{margin:0;padding:48px;font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif;background:#edf1f2;color:#203942}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:#71858d;margin-bottom:28px}
+  .card{display:block;background:#fff;border:1px solid #d5dfe1;border-radius:4px;padding:18px 22px;margin-bottom:14px;
+        text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(32,57,66,.06)}
+  .card:hover{border-color:#177c7c}
+  .card b{color:#177c7c;font-size:17px}
+  .card span{display:block;color:#71858d;font-size:13px;margin-top:4px}
+  .note{color:#71858d;font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<h1>AeroHold · 页面索引</h1>
+<div class="sub">机场空中等待识别与时空分析 · Hadoop + Spark</div>
+
+<a class="card" href="screen.html">
+  <b>监测大屏 screen.html</b>
+  <span>历史回放（EGLL 2019.10–11）与实采数据两种模式；可按日期、时段、区域筛选事件并回放航迹与高度剖面。</span>
+</a>
+
+<a class="card" href="dashboard.html">
+  <b>分析工作台 dashboard.html</b>
+  <span>等待空域网格、小时并发与时长分布、数据治理、特征探索、跨机场评价；地图底图使用 CDN 加载，首次打开需联网。</span>
+</a>
+
+<div class="note">
+  启动方式：<code>python3 viz/serve_aerohold.py &lt;事件库目录&gt; 8766</code>，然后访问 <code>http://127.0.0.1:8766/</code>。<br>
+  <code>screen.html</code> 依赖同目录下的 <code>echarts.min.js</code>，仓库未包含，见同目录 README-echarts.txt。
+</div>
+</body>
+</html>

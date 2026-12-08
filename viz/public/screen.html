@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>AeroHold 空中等待监测大屏</title>
+<script src="echarts.min.js"></script>
+<style>
+:root{--bg:#edf1f2;--panel:#fff;--line:#d5dfe1;--txt:#203942;--mut:#71858d;--acc:#b46b36;--cy:#177c7c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 "Microsoft YaHei",system-ui,sans-serif}
+#app{display:grid;grid-template-rows:52px 84px 1fr;height:100vh;padding:10px 14px;gap:10px}
+header{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line)}
+header h1{font-size:22px;margin:0;letter-spacing:1px}header h1 em{color:var(--acc);font-style:normal}
+.sub{color:var(--mut);font-size:13px}.sp{flex:1}
+.mode button{background:transparent;border:1px solid var(--line);color:var(--mut);padding:6px 14px;cursor:pointer;font-size:14px}
+.mode button.on{background:var(--cy);color:#fff;border-color:var(--cy);font-weight:bold}
+#kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.k{background:var(--panel);border:1px solid var(--line);padding:8px 14px}.p,.k{box-shadow:0 1px 2px rgba(32,57,66,.06)}.k b{display:block;font-size:26px;color:var(--cy)}.k span{color:var(--mut);font-size:12px}
+main{display:grid;grid-template-columns:25% 1fr 25%;gap:10px;min-height:0}
+.col{display:grid;gap:10px;min-height:0}
+.p{background:var(--panel);border:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;min-height:0}
+.p h3{margin:0 0 4px;font-size:14px}.p h3 small{color:var(--mut);font-weight:normal;margin-left:6px}
+.c{flex:1;min-height:0}
+#left{grid-template-rows:1fr 1fr 1fr}#right{grid-template-rows:36% 1fr}#center{grid-template-rows:1fr 150px auto}
+#chips{display:flex;gap:6px;flex-wrap:wrap;min-height:22px;margin-bottom:4px}.chip{background:#edf5f3;border:1px solid var(--cy);color:var(--cy);padding:1px 8px;font-size:12px;cursor:pointer}
+#list{overflow:auto;flex:1}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);position:sticky;top:0;background:var(--panel)}
+tr.ev{cursor:pointer}tr.ev:hover{background:#f2f6f6}tr.ev.sel{background:#dcebea}
+.ctl{display:flex;align-items:center;gap:10px}.ctl button{background:var(--acc);border:0;color:#fff;padding:4px 12px;cursor:pointer;font-weight:bold}.ctl input{flex:1}
+#detail{color:var(--mut);font-size:12.5px;margin-top:4px}#detail b{color:var(--txt);margin-right:12px}
+.sortb{background:none;border:1px solid var(--line);color:var(--mut);font-size:12px;cursor:pointer;margin-left:4px}.sortb.on{color:var(--cy);border-color:var(--cy)}
+</style></head><body><div id="app">
+<header><h1>Aero<em>Hold</em> · 机场空中等待监测</h1><span class="sub" id="scope"></span><span class="sp"></span>
+<div class="mode"><button id="mH" class="on">历史回放 EGLL</button><button id="mL">API 采集（今日）</button></div></header>
+<section id="kpi"></section>
+<main>
+<div class="col" id="left">
+ <div class="p"><h3 id="t1"></h3><div class="c" id="cA"></div></div>
+ <div class="p"><h3 id="t2"></h3><div class="c" id="cB"></div></div>
+ <div class="p"><h3 id="t3"></h3><div class="c" id="cC"></div></div>
+</div>
+<div class="col" id="center">
+ <div class="p"><h3>航迹回放 </h3><div class="c" id="cMap"></div></div>
+ <div class="p"><h3>高度剖面 </h3><div class="c" id="cAlt"></div></div>
+ <div class="p"><div class="ctl"><button id="play">▶ 播放</button><input type="range" id="scrub" min="0" max="0" value="0"><span id="clock">--</span></div><div id="detail"></div></div>
+</div>
+<div class="col" id="right">
+ <div class="p"><h3 id="t4"></h3><div class="c" id="cD"></div></div>
+ <div class="p"><h3><span id="t5">事件列表</span> <small id="cnt"></small><span id="sorts"><button class="sortb on" data-s="duration">按时长</button><button class="sortb" data-s="time">按时间</button></span></h3><div id="chips"></div><div id="list"></div></div>
+</div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const C={};['cA','cB','cC','cD','cMap','cAlt'].forEach(k=>C[k]=echarts.init($(k)));
+window.addEventListener('resize',()=>{Object.values(C).forEach(c=>c.resize());if(track)drawTrack()});
+const FIX=[['EGLL',51.4700,-0.4543],['BNN',51.726,-0.550],['LAM',51.646,0.152],['OCK',51.305,-0.447],['BIG',51.331,0.035]];
+const ax={axisLine:{lineStyle:{color:'#cbd7da'}},axisLabel:{color:'#71858d'},splitLine:{lineStyle:{color:'#e4ebed'}}};
+const tip={trigger:'axis',backgroundColor:'#ffffff',borderColor:'#177c7c',textStyle:{color:'#203942'}};
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
+const utc=s=>new Date(s*1000).toISOString().slice(0,16).replace('T',' ');
+let mode='H',F={},sort='duration',track=null,pos=0,timer=null,live=null,selId=null;
+function kpi(items){$('kpi').innerHTML=items.map(([v,l])=>`<div class="k"><b>${v}</b><span>${l}</span></div>`).join('')}
+function bar(c,x,y,name,opt={}){C[c].setOption({grid:{left:44,right:10,top:18,bottom:opt.rot?46:24},tooltip:tip,
+ xAxis:{type:'category',data:x,...ax,axisLabel:{color:'#71858d',rotate:opt.rot||0,fontSize:11,interval:opt.all?0:'auto'}},yAxis:{type:'value',name,nameTextStyle:{color:'#71858d'},...ax},
+ series:[{type:'bar',data:y,itemStyle:{color:opt.color||'#177c7c'},emphasis:{itemStyle:{color:'#b46b36'}}}].concat(opt.extra||[])},true)}
+function chips(){const m={day:'日期',hour:'时段',dur:'时长',region:'区域'};$('chips').innerHTML=Object.entries(F).map(([k,v])=>`<span class="chip" data-k="${k}">${m[k]}: ${v.label} ✕</span>`).join('')||'';
+ document.querySelectorAll('.chip').forEach(e=>e.onclick=()=>{delete F[e.dataset.k];if(e.dataset.k==='day')delete F.hour;loadList()})}
+async function loadList(){chips();if(mode==='L')return liveList();const q=new URLSearchParams({limit:100,sort});
+ if(F.day){let s=F.day.v+(F.hour?F.hour.v*3600:0);q.set('start',s);q.set('end',s+(F.hour?3600:86400))}
+ if(F.dur){q.set('min_duration',F.dur.v[0]*60);if(F.dur.v[1]<1e9)q.set('max_duration',F.dur.v[1]*60)}
+ if(F.region)q.set('region',F.region.v);
+ const r=await get('/api/events?'+q);$('cnt').textContent=`共 ${r.total.toLocaleString()} 个，显示前 ${r.events.length}`;
+ $('list').innerHTML='<table><tr><th>航班</th><th>开始 UTC</th><th>时长</th><th>窗口</th></tr>'+r.events.map(e=>`<tr class="ev" data-id="${e.event_id}"><td>${e.flight.split('_')[0]}</td><td>${utc(e.start_s)}</td><td>${(e.duration_s/60).toFixed(1)} min</td><td>${e.windows}</td></tr>`).join('')+'</table>';
+ document.querySelectorAll('tr.ev').forEach(t=>t.onclick=()=>openEvent(t.dataset.id));
+ if(r.events.length)openEvent(r.events[0].event_id)}
+async function openEvent(id){selId=id;document.querySelectorAll('tr.ev').forEach(t=>t.classList.toggle('sel',t.dataset.id===id));
+ const d=await get('/api/event?id='+encodeURIComponent(id));const e=d.event;
+ track={pts:d.points.map(p=>[p.point_s,p.latitude,p.longitude,p.altitude,p.groundspeed]),lo:e.start_s,hi:e.end_s_exclusive,name:e.flight.split('_')[0]};
+ $('detail').innerHTML=`<b>${track.name}</b><b>${utc(e.start_s)} UTC</b><b>${(e.duration_s/60).toFixed(1)} 分钟</b><b>${e.windows} 个窗口</b>`;
+ startTrack()}
+function startTrack(){stop();pos=0;$('scrub').max=track.pts.length-1;$('scrub').value=0;drawTrack()}
+function drawTrack(){const P=track.pts,ins=p=>p[0]>=track.lo&&p[0]<track.hi;
+ const lats=P.map(p=>p[1]).concat(FIX.map(f=>f[1])),lons=P.map(p=>p[2]);let la0=Math.min(...P.map(p=>p[1])),la1=Math.max(...P.map(p=>p[1])),lo0=Math.min(...lons),lo1=Math.max(...lons);
+ const pad=.08,el=$('cMap'),k=Math.cos(51.5*Math.PI/180),w=el.clientWidth-60,h=el.clientHeight-40;let cx=(lo0+lo1)/2,cy=(la0+la1)/2,sx=Math.max((lo1-lo0)*k/w,(la1-la0)/h)*(1+pad*2);
+ const xr=[cx-sx*w/2/k,cx+sx*w/2/k],yr=[cy-sx*h/2,cy+sx*h/2],seg=(f)=>P.map(p=>f(p)?[p[2],p[1]]:[p[2],null].concat([]) ).map(v=>v[1]===null?'-':v);
+ const cur=P[pos];C.cMap.setOption({grid:{left:50,right:10,top:10,bottom:30},animation:false,tooltip:{formatter:p=>p.seriesName==='定位台'?p.data[2]:''},
+  xAxis:{type:'value',min:xr[0],max:xr[1],name:'经度',...ax,axisLabel:{color:'#71858d',formatter:v=>v.toFixed(2)}},yAxis:{type:'value',min:yr[0],max:yr[1],name:'纬度',...ax,axisLabel:{color:'#71858d',formatter:v=>v.toFixed(2)}},
+  series:[{type:'line',name:'航迹',data:seg(()=>true),showSymbol:false,lineStyle:{color:'#8ca6ae',width:1.5},connectNulls:false},
+   {type:'line',name:'等待',data:seg(ins),showSymbol:false,lineStyle:{color:'#b46b36',width:3},connectNulls:false},
+   {type:'scatter',name:'定位台',data:FIX.map(f=>[f[2],f[1],f[0]]),symbol:'triangle',symbolSize:11,itemStyle:{color:'#45646e'},label:{show:true,formatter:p=>p.data[2],position:'right',color:'#45646e',fontSize:11}},
+   {type:'scatter',name:'当前',data:[[cur[2],cur[1]]],symbolSize:12,itemStyle:{color:'#a14475',borderColor:'#fff',borderWidth:1}}]},true);
+ C.cAlt.setOption({grid:{left:54,right:10,top:10,bottom:22},animation:false,tooltip:tip,xAxis:{type:'time',...ax,axisLabel:{color:'#71858d',formatter:v=>new Date(v).toISOString().slice(11,16)}},yAxis:{type:'value',name:'ft',...ax},
+  series:[{type:'line',data:P.filter(p=>p[3]!=null).map(p=>[p[0]*1000,p[3]]),showSymbol:false,lineStyle:{color:'#177c7c'},areaStyle:{color:'rgba(23,124,124,.10)'},
+   markArea:{itemStyle:{color:'rgba(180,107,54,.15)'},data:[[{xAxis:track.lo*1000},{xAxis:track.hi*1000}]]},markLine:{symbol:'none',lineStyle:{color:'#a14475'},label:{show:false},data:[{xAxis:cur[0]*1000}]}}]},true);
+ $('clock').textContent=`${utc(cur[0])} UTC · 高度 ${cur[3]??'-'} ft · 地速 ${cur[4]??'-'} kt`}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 播放'}
+$('play').onclick=()=>{if(!track)return;if(timer)return stop();$('play').textContent='❚❚ 暂停';const step=Math.max(1,Math.round(track.pts.length/300));timer=setInterval(()=>{pos=Math.min(track.pts.length-1,pos+step);$('scrub').value=pos;drawTrack();if(pos>=track.pts.length-1)stop()},40)};
+$('scrub').oninput=e=>{pos=+e.target.value;drawTrack()};
+document.querySelectorAll('.sortb').forEach(b=>b.onclick=()=>{sort=b.dataset.s;document.querySelectorAll('.sortb').forEach(x=>x.classList.toggle('on',x===b));loadList()});
+async function history(){mode='H';F={};$('sorts').style.display='';$('scope').textContent='伦敦希思罗 EGLL · 2019.10–11 · 357,920 窗口';
+ 
+ const [s,day,hour,dur,reg]=await Promise.all([get('/api/summary'),get('operations-assets/egll_daily.json'),get('operations-assets/egll_hour_of_day.json'),get('operations-assets/egll_duration_histogram.json'),get('/api/regions')]);
+ kpi([[s.events.toLocaleString(),'识别出的等待事件'],[s.total_waiting_hours.toFixed(0)+' h','累计空中等待（架·小时）'],[s.median_duration_min.toFixed(1)+' min','单次等待中位时长'],[s.peak_concurrent+' 架','最大同时等待（'+s.peak_time_utc.slice(5,16)+' UTC）'],['+7.1% / r=0.996','测试航班核对：总时长误差 / 小时分布相关']]);
+ $('t1').innerHTML='每日空中等待 ';$('t2').innerHTML='一天中的等待时段 ';$('t3').innerHTML='单次等待时长分布 ';$('t4').innerHTML='等待热点区域 ';
+ bar('cA',day.map(d=>d.period.slice(5)),day.map(d=>+d.waiting_aircraft_hours.toFixed(1)),'h',{rot:45});
+ bar('cB',hour.map(h=>h.period+'时'),hour.map(h=>+h.waiting_aircraft_hours.toFixed(1)),'h',{extra:[{type:'line',name:'峰值并发',yAxisIndex:0,data:hour.map(h=>h.peak_concurrent*10),showSymbol:false,lineStyle:{color:'#b46b36',type:'dashed'},tooltip:{valueFormatter:v=>v/10+' 架'}}]});
+ bar('cC',dur.map(d=>d.interval_min.replace('-inf','+')+'′'),dur.map(d=>d.events),'事件',{all:1});
+ bar('cD',reg.map(r=>r.region_id),reg.map(r=>+(r.seconds/3600).toFixed(1)),'h',{color:'#587e95'});
+ ['cA','cB','cC','cD'].forEach(c=>C[c].off('click'));
+ C.cA.on('click',p=>{const d=day[p.dataIndex];F.day={v:Date.parse(d.period+'T00:00:00Z')/1000,label:d.period};delete F.hour;loadList()});
+ C.cB.on('click',p=>{if(!F.day)return alert('请先在“每日空中等待”里选一天');F.hour={v:p.dataIndex,label:p.dataIndex+':00'};loadList()});
+ C.cC.on('click',p=>{const [a,b]=dur[p.dataIndex].interval_min.split('-');F.dur={v:[+a,b==='inf'?1e9:+b],label:dur[p.dataIndex].interval_min+' 分钟'};loadList()});
+ C.cD.on('click',p=>{F.region={v:reg[p.dataIndex].region_id,label:reg[p.dataIndex].region_id};loadList()});
+ loadList()}
+async function liveMode(){mode='L';F={};stop();$('sorts').style.display='none';live=live||await get('operations-assets/live_candidates.json');const s=live.summary,f=live.funnel;
+ $('scope').textContent=`adsb.lol API 轮询采集 · ${f.utc_start.slice(0,16)}–${f.utc_end.slice(11,16)} UTC · 批处理推理`;
+ 
+ kpi([[f.api_polls,'API 调用次数'],[f.raw_positions.toLocaleString(),'原始位置报告'],[f.egll_arrival_trajectories,'筛出的 EGLL 进场航迹'],[s.candidate_events,'候选等待事件'],[s.total_candidate_minutes.toFixed(1)+' min','候选等待总时长']]);
+ $('t1').innerHTML='数据治理漏斗 ';$('t2').innerHTML='窗口完整性 ';$('t3').innerHTML='采集流量 ';$('t4').innerHTML='候选事件时长 ';
+ const fn=[['原始位置',f.raw_positions],['去除过期/无效',f.after_stale_invalid_filter],['去重',f.after_dedup],['进场航迹点',f.arrival_points]];
+ bar('cA',fn.map(x=>x[0]),fn.map(x=>x[1]),'条',{all:1});
+ C.cB.setOption({tooltip:{trigger:'item'},legend:{bottom:0,textStyle:{color:'#45646e'}},series:[{type:'pie',center:['50%','45%'],radius:['38%','62%'],label:{color:'#45646e',formatter:'{c}'},data:[{name:'完整窗口',value:s.complete_windows,itemStyle:{color:'#177c7c'}},{name:'不完整（采样稀疏）',value:s.windows-s.complete_windows,itemStyle:{color:'#cbd7da'}}]}]},true);
+ bar('cC',live.per_minute.map(m=>m[0].slice(11,16)),live.per_minute.map(m=>m[1]),'条',{rot:0});
+ bar('cD',live.events.map(e=>e.name),live.events.map(e=>+e.duration_min.toFixed(1)),'min',{color:'#b46b36'});
+ ['cA','cB','cC','cD'].forEach(c=>C[c].off('click'));C.cD.on('click',p=>openLive(p.dataIndex));loadList()}
+function liveList(){$('cnt').textContent=`共 ${live.events.length} 个候选`;$('list').innerHTML='<table><tr><th>航班</th><th>开始 UTC</th><th>时长</th></tr>'+live.events.map((e,i)=>`<tr class="ev" data-i="${i}"><td>${e.name}</td><td>${utc(e.start_s)}</td><td>${e.duration_min.toFixed(1)} min</td></tr>`).join('')+'</table>';
+ document.querySelectorAll('tr.ev').forEach(t=>t.onclick=()=>openLive(+t.dataset.i));openLive(0)}
+function openLive(i){const e=live.events[i];document.querySelectorAll('tr.ev').forEach(t=>t.classList.toggle('sel',+t.dataset.i===i));
+ track={pts:e.points,lo:e.start_s,hi:e.end_s_exclusive,name:e.name};$('detail').innerHTML=`<b>${e.name}</b><b>${utc(e.start_s)} UTC</b><b>候选 ${e.duration_min.toFixed(1)} 分钟</b>无标签 · 候选`;startTrack()}
+$('mH').onclick=()=>{$('mH').classList.add('on');$('mL').classList.remove('on');history()};
+$('mL').onclick=()=>{$('mL').classList.add('on');$('mH').classList.remove('on');liveMode().catch(err=>alert('实时数据未导出：'+err.message))};
+history().catch(err=>{$('scope').textContent='加载失败：'+err.message});
+</script></body></html>

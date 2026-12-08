@@ -1,0 +1,82 @@
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+spark = SparkSession.builder \
+    .appName("ADSB-EGLL-Geometry-Merge") \
+    .config("spark.sql.session.timeZone", "UTC") \
+    .getOrCreate()
+
+spark.sparkContext.setLogLevel("WARN")
+
+root = "hdfs:///user/hadoop/adsb/runs/"
+run = root + "geometry-egll-20261129T111238Z"
+prepared = root + "egll-repacked-20261128T063419Z/prepared"
+
+try:
+    paths = [
+        f"{run}/batch-{i}/features"
+        for i in range(64)
+    ]
+
+    features = spark.read.option(
+        "recursiveFileLookup", "true"
+    ).parquet(
+        *[p + "/airport=EGLL" for p in paths]
+    ).withColumn("airport", F.lit("EGLL"))
+
+    features.coalesce(8).write.partitionBy(
+        "airport"
+    ).parquet(run + "/features")
+
+    df = spark.read.parquet(run + "/features")
+
+    stats = df.agg(
+        F.count("*").alias("windows"),
+        F.countDistinct("window_id").alias("unique_windows"),
+        F.sum(F.col("hp").cast("int")).alias("positive"),
+        F.count("base_closure").alias("valid_closure"),
+        F.avg("base_coverage").alias("coverage")
+    ).first()
+
+    keys = [
+        "airport",
+        "window_id",
+        "trajectory_id",
+        "label_flight_id",
+        "hp"
+    ]
+
+    actual = df.select(*keys).withColumn(
+        "hp", F.col("hp").cast("int")
+    )
+
+    expected = spark.read.parquet(
+        prepared + "/windows"
+    ).select(*keys).withColumn(
+        "hp", F.col("hp").cast("int")
+    )
+
+    differences = actual.withColumn(
+        "delta", F.lit(1)
+    ).unionByName(
+        expected.withColumn("delta", F.lit(-1))
+    ).groupBy(*keys).agg(
+        F.sum("delta").alias("delta")
+    ).where(F.col("delta") != 0).count()
+
+    print("Windows:", stats.windows)
+    print("Unique windows:", stats.unique_windows)
+    print("Positive windows:", stats.positive)
+    print("Valid closure:", stats.valid_closure)
+    print("Mean coverage:", round(stats.coverage, 6))
+    print("Alignment differences:", differences)
+
+    assert stats.windows == 357920
+    assert stats.unique_windows == 357920
+    assert stats.positive == 46524
+    assert differences == 0
+
+    print("GEOMETRY_MERGE_SUCCESS")
+
+finally:
+    spark.stop()

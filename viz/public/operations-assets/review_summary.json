@@ -1,0 +1,258 @@
+{
+  "airports": {
+    "EGLL": {
+      "windows": 53922,
+      "complete": 32751,
+      "queries": 5058
+    },
+    "EGLC": {
+      "windows": 5291,
+      "complete": 3609,
+      "queries": 55
+    },
+    "EIDW": {
+      "windows": 17001,
+      "complete": 6895,
+      "queries": 344
+    },
+    "LFPG": {
+      "windows": 278605,
+      "complete": 213261,
+      "queries": 582
+    }
+  },
+  "data_files": {
+    "coldstart_metrics": 20,
+    "source_test_macro": 5,
+    "retrieval_summary": 4,
+    "retrieval_grid": 49
+  },
+  "benchmark": {
+    "columns": [
+      "repeat",
+      "batch",
+      "method",
+      "seconds"
+    ],
+    "rows": [
+      {
+        "repeat": 0,
+        "batch": 0,
+        "method": "fixed120",
+        "seconds": 44.747989691
+      },
+      {
+        "repeat": 0,
+        "batch": 0,
+        "method": "fixed240",
+        "seconds": 30.185590517
+      },
+      {
+        "repeat": 0,
+        "batch": 0,
+        "method": "adaptive",
+        "seconds": 33.217249964
+      },
+      {
+        "repeat": 0,
+        "batch": 16,
+        "method": "fixed240",
+        "seconds": 28.327128487
+      },
+      {
+        "repeat": 0,
+        "batch": 16,
+        "method": "adaptive",
+        "seconds": 29.097594394
+      },
+      {
+        "repeat": 0,
+        "batch": 16,
+        "method": "fixed120",
+        "seconds": 42.086728585
+      },
+      {
+        "repeat": 0,
+        "batch": 32,
+        "method": "adaptive",
+        "seconds": 33.209857559
+      },
+      {
+        "repeat": 0,
+        "batch": 32,
+        "method": "fixed120",
+        "seconds": 46.535498448
+      },
+      {
+        "repeat": 0,
+        "batch": 32,
+        "method": "fixed240",
+        "seconds": 32.841073944
+      },
+      {
+        "repeat": 0,
+        "batch": 48,
+        "method": "fixed120",
+        "seconds": 42.934493495
+      },
+      {
+        "repeat": 0,
+        "batch": 48,
+        "method": "fixed240",
+        "seconds": 27.81299732
+      },
+      {
+        "repeat": 0,
+        "batch": 48,
+        "method": "adaptive",
+        "seconds": 30.137225393
+      },
+      {
+        "repeat": 1,
+        "batch": 0,
+        "method": "adaptive",
+        "seconds": 28.666295614
+      },
+      {
+        "repeat": 1,
+        "batch": 0,
+        "method": "fixed240",
+        "seconds": 25.197588982
+      },
+      {
+        "repeat": 1,
+        "batch": 0,
+        "method": "fixed120",
+        "seconds": 40.023700531
+      },
+      {
+        "repeat": 1,
+        "batch": 16,
+        "method": "fixed120",
+        "seconds": 39.81830027
+      },
+      {
+        "repeat": 1,
+        "batch": 16,
+        "method": "adaptive",
+        "seconds": 29.469122529
+      },
+      {
+        "repeat": 1,
+        "batch": 16,
+        "method": "fixed240",
+        "seconds": 25.996561128
+      },
+      {
+        "repeat": 1,
+        "batch": 32,
+        "method": "fixed240",
+        "seconds": 29.276964669
+      },
+      {
+        "repeat": 1,
+        "batch": 32,
+        "method": "fixed120",
+        "seconds": 47.519943542
+      },
+      {
+        "repeat": 1,
+        "batch": 32,
+        "method": "adaptive",
+        "seconds": 31.562193345
+      },
+      {
+        "repeat": 1,
+        "batch": 48,
+        "method": "adaptive",
+        "seconds": 28.918899715
+      },
+      {
+        "repeat": 1,
+        "batch": 48,
+        "method": "fixed240",
+        "seconds": 28.812963277
+      },
+      {
+        "repeat": 1,
+        "batch": 48,
+        "method": "fixed120",
+        "seconds": 43.251923483
+      }
+    ],
+    "source": "outputs/egll-plan-reuse-20261205T135924Z/benchmark.csv",
+    "totals": [
+      {
+        "name": "固定 120 s",
+        "seconds": 346.9185780450025
+      },
+      {
+        "name": "固定 240 s",
+        "seconds": 228.45086832400193
+      },
+      {
+        "name": "自适应（规划复用）",
+        "seconds": 244.2784385130035
+      }
+    ]
+  },
+  "cases": {
+    "columns": [
+      "type",
+      "flight",
+      "window",
+      "label",
+      "rf",
+      "positive_neighbors",
+      "uniform",
+      "weighted",
+      "fusion"
+    ],
+    "rows": [
+      {
+        "type": "Recovered FN",
+        "flight": "BAW148_16888",
+        "window": "BAW148_16888_2",
+        "label": 1,
+        "rf": 0.2739916084,
+        "positive_neighbors": 9,
+        "uniform": 0.6,
+        "weighted": 0.5966281328,
+        "fusion": 0.5159690017
+      },
+      {
+        "type": "Corrected FP",
+        "flight": "ETD59V_35067",
+        "window": "ETD59V_35067_2",
+        "label": 0,
+        "rf": 0.502201844,
+        "positive_neighbors": 5,
+        "uniform": 0.3333333333,
+        "weighted": 0.2849428578,
+        "fusion": 0.3392576044
+      },
+      {
+        "type": "New FP",
+        "flight": "SHT9G_17124",
+        "window": "SHT9G_17124_4",
+        "label": 0,
+        "rf": 0.3329214364,
+        "positive_neighbors": 9,
+        "uniform": 0.6,
+        "weighted": 0.6232503696,
+        "fusion": 0.5506681363
+      },
+      {
+        "type": "New FN",
+        "flight": "AAL98_37539",
+        "window": "AAL98_37539_3",
+        "label": 1,
+        "rf": 0.5045759823,
+        "positive_neighbors": 5,
+        "uniform": 0.3333333333,
+        "weighted": 0.3147395043,
+        "fusion": 0.3621986238
+      }
+    ]
+  }
+}

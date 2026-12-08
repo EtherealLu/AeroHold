@@ -1,0 +1,239 @@
+import sys
+import csv
+import sqlite3
+import os
+from pathlib import Path
+import pyarrow.dataset as ds
+
+root = Path(sys.argv[1])
+src = root / "service-input"
+db = root / "egll_events.sqlite"
+tmp = root / f"egll_events.{os.getpid()}.tmp"
+
+assert not db.exists()
+
+con = sqlite3.connect(tmp)
+con.execute("PRAGMA foreign_keys=ON")
+con.execute("PRAGMA cache_size=-16384")
+con.execute("PRAGMA temp_store=FILE")
+
+try:
+    con.executescript("""
+        CREATE TABLE events (
+            event_id TEXT PRIMARY KEY,
+            airport TEXT NOT NULL,
+            flight TEXT NOT NULL,
+            start_s INTEGER NOT NULL,
+            end_s_exclusive INTEGER NOT NULL,
+            duration_s INTEGER NOT NULL,
+            windows INTEGER NOT NULL,
+            retrieved_windows INTEGER NOT NULL,
+            changed_windows INTEGER NOT NULL,
+            mean_score REAL,
+            coverage REAL
+        );
+
+        CREATE TABLE event_points (
+            event_id TEXT NOT NULL REFERENCES events(event_id),
+            sample_bin INTEGER NOT NULL,
+            point_s INTEGER NOT NULL,
+            latitude REAL NOT NULL,
+            longitude REAL NOT NULL,
+            altitude REAL,
+            track REAL,
+            groundspeed REAL,
+            PRIMARY KEY(event_id, sample_bin)
+        ) WITHOUT ROWID;
+
+        CREATE TABLE region_events (
+            region_id TEXT NOT NULL,
+            event_id TEXT NOT NULL REFERENCES events(event_id),
+            observed_seconds INTEGER NOT NULL,
+            PRIMARY KEY(region_id, event_id)
+        ) WITHOUT ROWID;
+    """)
+
+    with open(root / "egll_events.csv") as f:
+        rows = list(csv.DictReader(f))
+
+    assert len(rows) == 14786
+
+    con.executemany("""
+        INSERT INTO events VALUES (
+            ?,?,?,?,?,?,?,?,?,?,NULL
+        )
+    """, [
+        (
+            r["event_id"], r["airport"], r["flight"],
+            int(r["start_s"]),
+            int(r["end_s_exclusive"]),
+            int(r["duration_s"]),
+            int(r["windows"]),
+            int(r["retrieved_windows"]),
+            int(r["changed_windows"]),
+            float(r["mean_score"])
+        )
+        for r in rows
+    ])
+
+    quality = ds.dataset(
+        src / "event_spatial_quality",
+        format="parquet"
+    ).to_table(
+        columns=["event_id", "coverage"]
+    ).to_pylist()
+
+    con.executemany(
+        "UPDATE events SET coverage=? WHERE event_id=?",
+        [(r["coverage"], r["event_id"]) for r in quality]
+    )
+
+    cols = [
+        "event_id", "sample_bin", "point_s",
+        "latitude", "longitude", "altitude",
+        "track", "groundspeed"
+    ]
+
+    points = ds.dataset(
+        src / "event_points",
+        format="parquet"
+    )
+
+    total = 0
+
+    for batch in points.to_batches(
+        columns=cols, batch_size=16384
+    ):
+        records = [
+            tuple(r[c] for c in cols)
+            for r in batch.to_pylist()
+        ]
+
+        con.executemany(
+            "INSERT INTO event_points VALUES (?,?,?,?,?,?,?,?)",
+            records
+        )
+
+        total += len(records)
+
+    assert total == 1927670
+
+    cols = [
+        "region_id", "event_id", "observed_seconds"
+    ]
+
+    for batch in ds.dataset(
+        src / "region_events",
+        format="parquet"
+    ).to_batches(columns=cols, batch_size=16384):
+
+        con.executemany(
+            "INSERT INTO region_events VALUES (?,?,?)",
+            [
+                tuple(r[c] for c in cols)
+                for r in batch.to_pylist()
+            ]
+        )
+
+    con.executescript("""
+        CREATE INDEX idx_events_start
+        ON events(start_s);
+
+        CREATE INDEX idx_events_end
+        ON events(end_s_exclusive);
+
+        CREATE INDEX idx_events_duration
+        ON events(duration_s);
+
+        CREATE INDEX idx_events_flight
+        ON events(flight, start_s);
+
+        CREATE INDEX idx_region_event
+        ON region_events(event_id, region_id);
+
+        ANALYZE;
+    """)
+
+    def scalar(sql):
+        return con.execute(sql).fetchone()[0]
+
+    assert scalar("SELECT COUNT(*) FROM events") == 14786
+
+    assert scalar(
+        "SELECT COUNT(*) FROM event_points"
+    ) == 1927670
+
+    assert scalar(
+        "SELECT COUNT(DISTINCT event_id) FROM event_points"
+    ) == 14786
+
+    assert scalar(
+        "SELECT COUNT(DISTINCT region_id) FROM region_events"
+    ) == 14
+
+    assert scalar(
+        "SELECT COUNT(*) FROM events WHERE coverage IS NULL"
+    ) == 0
+
+    assert scalar(
+        "SELECT SUM(windows) FROM events"
+    ) == 49615
+
+    assert scalar("PRAGMA quick_check") == "ok"
+    assert con.execute("PRAGMA foreign_key_check").fetchone() is None
+
+    print("Indexed events:", scalar(
+        "SELECT COUNT(*) FROM events"
+    ))
+
+    print("Indexed trajectory points:", total)
+
+    print("Indexed hotspot regions:", scalar(
+        "SELECT COUNT(DISTINCT region_id) FROM region_events"
+    ))
+
+    print("Region-event associations:", scalar(
+        "SELECT COUNT(*) FROM region_events"
+    ))
+
+    print("Database integrity: PASS")
+
+    queries = {
+        "Time range": """
+            SELECT event_id FROM events
+            WHERE start_s BETWEEN 1570608000 AND 1570611600
+        """,
+        "Duration": """
+            SELECT event_id FROM events
+            WHERE duration_s >= 1800
+        """,
+        "Hotspot": """
+            SELECT event_id FROM region_events
+            WHERE region_id = 'R01'
+        """,
+        "Trajectory": """
+            SELECT * FROM event_points
+            WHERE event_id = 'EGLL-000001'
+            ORDER BY sample_bin
+        """
+    }
+
+    for name, sql in queries.items():
+        plan = con.execute(
+            "EXPLAIN QUERY PLAN " + sql
+        ).fetchall()
+
+        print(name + ":", plan[0][-1])
+
+    con.commit()
+
+finally:
+    con.close()
+
+tmp.replace(db)
+
+print("Database size MiB:", round(
+    db.stat().st_size / 1024**2, 2
+))
+
+print("EVENT_DATABASE_SUCCESS")

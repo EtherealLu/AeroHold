@@ -1,0 +1,64 @@
+# AeroHold：基于 Hadoop 与 Spark 的机场空中等待识别与时空分析
+
+《大数据架构与技术》课程项目（重庆大学，2026 秋）。作者：AeroHold 小组（2 人）。
+
+从 ADS-B 进近航迹中识别飞机的空中等待盘旋，把窗口预测合并成连续等待事件，再统计机场的等待时长、热点区域和并发。
+
+## 数据（仓库不含原始数据）
+
+| 数据 | 来源 | 许可 |
+|---|---|---|
+| 五机场进场航迹（2019.10–11） | 4TU.ResearchData, DOI [10.4121/20411868](https://doi.org/10.4121/20411868) | CC BY-NC-SA 3.0 |
+| 6 分钟窗口人工标签 | [xoolive/holding_patterns](https://github.com/xoolive/holding_patterns)，Olive et al., JOAS 2025, DOI 10.59490/joas.2024.7943 | 以原仓库为准 |
+| 当日实时航迹 | [adsb.lol](https://www.adsb.lol/docs/open-data/api/) REST API 轮询 | ODbL 1.0 |
+
+下载方式见 `scripts/` 与 `live_api/collect_adsb_live.py`。检测任务与标签来自上述论文；本项目的工作是多尺度特征、选择性检索复核、事件挖掘、分布式实现与可视化。
+
+## 环境与运行
+
+两台华为云 ECS：master（NameNode、Spark Master、Worker），slave01（DataNode、Worker）。Ubuntu 24.04，Hadoop 3.4.3，Spark 3.5.9 Standalone，Java 11，Python 3.12。Python 依赖：pyspark 3.5.9、numpy、pandas、pyarrow、pymilvus（Milvus Lite）、matplotlib、scikit-learn、umap-learn。
+
+**部署、数据准备、完整运行命令、踩过的坑和结果口径，全部写在 [RUNBOOK.md](RUNBOOK.md)。** 三个最常被问到的点先放在这里：
+
+- 两个节点的 Worker 必须以**主机名**注册（master 的 `conf/spark-env.sh` 加 `export SPARK_LOCAL_HOSTNAME=master`），否则 slave01 拉不到数据，报 `FetchFailedException`。
+- Spark ML 的 driver/executor 环境需含 `setuptools`（`pyspark.ml` 依赖 `distutils`），可视化与数据转换另有独立环境。
+- `viz/public/screen.html` 依赖 `echarts.min.js`，仓库未包含第三方库，见 `viz/public/README-echarts.txt`。
+
+## 目录
+
+| 目录 | 内容 |
+|---|---|
+| `RUNBOOK.md` | 环境配置、数据准备、完整运行顺序、部署问题与结果口径 |
+| `pipeline/` | Spark 清洗与标签关联（`prepare_adsb.py`）、多尺度特征（`geometry_features_batch.py`）、划分、LR/RF 训练、检索评价、事件重建与挖掘、审计脚本 |
+| `scripts/` | spark-submit 启动脚本与标注关联验证（IP 已移除，运行前设置环境变量） |
+| `live_api/` | API 采集 → Parquet → HDFS → Spark 清洗 → 冻结模型推理；Structured Streaming 告警；扩展性实验与标签核对 |
+| `viz/` | `serve_aerohold.py`（SQLite 事件库 HTTP API）、`public/index.html`（页面索引）、`public/screen.html`（交互大屏）、`public/dashboard.html`（分析工作台） |
+| `results/` | 实验汇总 CSV / JSON（指标、阈值、检索网格、分桶耗时） |
+
+## 运行顺序（摘要）
+
+1. `pipeline/prepare_adsb.py` 清洗并按“呼号 + 时间范围”关联标签 → `partition_flights.py` 航班哈希分桶
+2. `geometry_features_batch.py` 计算 3/6/12 分钟多尺度特征 → `split_geometry_egll.py` 按航班划分
+3. `train_baselines_egll.py`、`train_quality_egll.py`、`train_rf_egll.py`：阈值在验证集选定
+4. `prepare_retrieval_egll.py` → `evaluate_retrieval_egll.py`（验证集选检索参数）→ `predict_final_models.py` → `evaluate_final_models.py`
+5. `reconstruct_events.py`、`mine_egll_events.py`、`build_event_database.py`
+6. 实采与流处理：`bash live_api/run_live_api.sh collect 80`，之后 `... process`；流式告警见 RUNBOOK 第四节
+7. 大屏：`python3 viz/serve_aerohold.py <事件库目录> 8766`，打开 `http://127.0.0.1:8766/`
+
+脚本中的 HDFS 路径与运行 ID 对应我们实际的运行目录，复现时请替换。
+
+## 主要结果（EGLL 独立测试集，按航班隔离）
+
+| 方法 | F1 | AP |
+|---|---|---|
+| 规则法 | 0.762 | — |
+| LR 单尺度 | 0.819 | 0.878 |
+| LR 多尺度 | 0.830 | 0.903 |
+| RF 多尺度 | 0.853 | 0.930 |
+| RF + 选择性检索（4,291 次检索） | 0.857 | 0.931 |
+
+局限：选择性检索相对 RF 的提升经航班 bootstrap 不显著；跨机场直接迁移弱（EGLC F1 ≈ 0.31）；两节点跨公网，双节点比单核慢；自适应分桶未超过调优后的固定 240 s 桶；实时数据无标签，只作候选。
+
+## 许可
+
+本仓库代码采用 MIT 许可（见 `LICENSE`）。数据与标签不在本仓库内，使用时遵守各自来源的许可。致谢：数据来自 4TU.ResearchData、OpenSky Network 与 adsb.lol。

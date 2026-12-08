@@ -1,0 +1,16 @@
+﻿data/
+raw/
+*.parquet
+*.npz
+*.db
+*.sqlite
+*.log
+*.jsonl
+*.pem
+*.key
+.env*
+__pycache__/
+viz/public/echarts.min.js
+
+__pycache__/
+*.pyc

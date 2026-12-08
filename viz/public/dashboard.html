@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroHold | 航空航迹分析</title>
+<style>
+:root{
+  --bg:#edf1f2;--panel:#fff;--ink:#203942;
+  --muted:#71858d;--line:#d5dfe1;
+  --teal:#177c7c;--orange:#b46b36;--blue:#587e95;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px "Microsoft YaHei",Arial,sans-serif}
+header{height:58px;background:#173b44;color:white;display:flex;align-items:center;padding:0 24px;gap:24px;position:sticky;top:0;z-index:10}
+.brand{font-size:25px;font-weight:700;letter-spacing:-1px}
+.brand span{color:#8ed0c9}
+nav{display:flex;align-items:stretch;height:100%;gap:4px}
+nav button,nav a{border:0;background:none;color:#c5d9df;padding:0 16px;display:flex;align-items:center;font:inherit;text-decoration:none;cursor:pointer}
+nav button.active{color:white;border-bottom:3px solid #88ccc5;background:#254a53}
+.period{margin-left:auto;font-size:12px;color:#b9ccd2;white-space:nowrap}
+main{max-width:1920px;margin:auto;padding:18px}
+.view[hidden]{display:none!important}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:23px;margin:0;font-weight:600}
+h2{font-size:15px;margin:0;font-weight:600}
+small,.muted{color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);margin-bottom:14px}
+.metric{padding:16px 20px;border-right:1px solid var(--line)}
+.metric:last-child{border:0}
+.metric strong{display:block;font-size:30px;font-weight:600;letter-spacing:-1px;margin:6px 0;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.panel{background:white;border:1px solid var(--line);min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--line);gap:8px}
+.panel-body{padding:13px}
+canvas{width:100%;height:auto;display:block}
+select,button{font:inherit}
+select,.control{padding:6px 9px;background:white;border:1px solid #b9cacc;color:var(--ink);border-radius:2px}
+.control{cursor:pointer}
+.control:hover{background:#edf5f4}
+.legend{display:flex;gap:15px;font-size:12px;color:var(--muted);padding:5px 14px 12px;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.bar-row{display:grid;grid-template-columns:42px 1fr 57px;align-items:center;gap:10px;margin:18px 0}
+.bar-bg{height:12px;background:#e6eeed}
+.bar-fill{height:100%;background:#b46b36}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 7px;border-bottom:1px solid #e3e9ea;text-align:right;white-space:nowrap}
+th{color:#68808a;font-weight:500;background:#f5f7f7}
+th:first-child,td:first-child{text-align:left}
+tr.selectable{cursor:pointer}
+tr.selectable:hover,tr.selected{background:#e7f2ef}
+.table-scroll{overflow:auto}
+.corr td,.corr th{text-align:center;padding:6px 4px}
+.corr th:first-child{text-align:left}
+.matrix-note{padding:8px 14px;font-size:12px;color:var(--muted);min-height:34px}
+.track-meta{font-size:13px;padding:9px 13px;color:#506d77;line-height:1.6}
+.flow{display:flex;justify-content:space-between;align-items:center;padding:20px 14px;gap:10px;flex-wrap:wrap}
+.flow b{font-weight:600;font-size:13px}
+.flow span{color:#8aa1a8}
+footer{font-size:11px;color:var(--muted);padding:14px 2px}
+#error{padding:15px;color:#a34632;background:#fff;border:1px solid #dcae9f;margin-bottom:12px}
+@media(max-width:1100px){
+.grid{grid-template-columns:1fr 1.5fr}
+.grid>.panel:last-child{grid-column:1/-1}
+header{gap:10px;padding:0 12px}
+nav button,nav a{padding:0 9px}
+.period{display:none}
+}
+@media(max-width:760px){
+.grid,.two{grid-template-columns:1fr}
+.metrics{grid-template-columns:1fr 1fr}
+header{height:auto;flex-wrap:wrap;padding:10px}
+nav{flex-wrap:wrap}
+nav button,nav a{padding:10px}
+}
+</style>
+
+<style id="unified-dashboard">
+header{
+  height:54px;
+  background:#fff;
+  color:#203942;
+  border-bottom:1px solid #cbd7da;
+}
+.brand span{color:#177c7c}
+nav button,nav a{color:#38535c}
+nav button.active{
+  color:#177c7c;
+  background:#edf5f3;
+  border-bottom:3px solid #177c7c;
+}
+.period{color:#71858d}
+main{padding:14px 18px}
+.heading{margin-bottom:10px}
+.heading small:empty{display:none}
+.metric{padding:12px 18px}
+.metric strong{font-size:29px}
+.metric small{font-size:11px}
+.grid canvas{
+  height:clamp(230px,34vh,360px);
+  object-fit:contain;
+}
+.panel-head{padding:10px 13px}
+.bar-row{margin:14px 0}
+h1{font-size:21px}
+h2{font-size:15px}
+</style>
+
+<link rel="stylesheet" href="operations.css?v=1">
+<script src="evaluation.js?v=1"></script>
+<script src="research.js?v=2"></script>
+<script src="operations.js?v=1"></script>
+<link rel="stylesheet" href="research.css?v=2">
+</head>
+<body>
+<header>
+  <div class="brand">Aero<span>Hold</span></div>
+  <nav>
+    <button data-view="ops-overview" class="active">运行总览</button>
+    <button data-view="ops-hotspots">时空热点</button>
+    <button data-view="ops-events">等待事件</button>
+    <button data-view="quality">数据治理</button>
+    <button data-view="explore">特征探索</button>
+    <button data-view="retrieval">相似航迹</button>
+    <button data-view="ops-evaluation">算法评价</button>
+    <button id="ar-workbench-link" onclick="window.open('aerohold.html','_blank','noopener')">航迹识别工作台</button>
+</nav>
+  <div class="period">2019.10.01 — 2019.11.30 · UTC</div>
+</header>
+
+<main>
+<div id="error" hidden></div>
+
+<section id="overview" class="view">
+    <div style="padding:0 0 12px">
+        <button onclick="showView('quality');history.replaceState(null,'','#quality')">
+            返回数据治理
+        </button>
+    </div>
+  <div class="heading">
+    <h1>航空航迹总览</h1>
+    
+  </div>
+  <div class="metrics">
+    <div class="metric">原始航迹记录<strong>77,679,155</strong></div>
+    <div class="metric">已清洗航迹记录<strong>60,008,329</strong></div>
+    <div class="metric">成功关联窗口<strong>784,150</strong></div>
+    <div class="metric">向量索引<strong>24,087</strong><small>EGLC · 9 维完整特征</small></div>
+  </div>
+
+  <div class="grid">
+    <article class="panel">
+      <div class="panel-head"><h2>机场数据质量</h2><small>origin 缺失率</small></div>
+      <div class="panel-body" id="origin-bars"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>EGLC 航迹空间分布</h2><small id="overview-count"></small></div>
+      <canvas id="overview-map" width="650" height="390"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#b46b36"></i>参考盘旋</span>
+        <span><i class="dot" style="background:#7195a2"></i>非盘旋</span>
+        <span>局部地理坐标投影</span>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>高维特征空间</h2>
+        <select id="overview-method">
+          <option>UMAP</option><option>PCA</option><option>t-SNE</option>
+        </select>
+      </div>
+      <canvas id="overview-scatter" width="430" height="390"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#b46b36"></i>盘旋</span>
+        <span><i class="dot" style="background:#8ca6ae"></i>非盘旋</span>
+        <span>1,000 个分层抽样窗口</span>
+      </div>
+    </article>
+  </div>
+
+  <div class="two">
+    <article class="panel">
+      <div class="panel-head"><h2>模型对照实验</h2><small>EGLC · 10,630 个测试窗口</small></div>
+      <div class="panel-body">
+        <table>
+          <tr><th>指标</th><th>单尺度 LR</th><th>多尺度 LR</th></tr>
+          <tr><td>Precision</td><td>3.99%</td><td>7.50%</td></tr>
+          <tr><td>Recall</td><td>96.67%</td><td>100.00%</td></tr>
+          <tr><td>F1</td><td>0.0766</td><td>0.1395</td></tr>
+          <tr><td>AUPR</td><td>0.2190</td><td>0.1698</td></tr>
+          <tr><td>误报窗口</td><td>698</td><td>370</td></tr>
+        </table>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>向量检索性能</h2><small>75 个查询窗口</small></div>
+      <div class="panel-body" id="overview-benchmark"></div>
+    </article>
+  </div>
+  <div class="panel" style="margin-top:12px">
+    <div class="flow">
+      <b>ADS-B / Parquet</b><span>→</span>
+      <b>Hadoop HDFS</b><span>→</span>
+      <b>Spark 数据治理</b><span>→</span>
+      <b>多尺度特征</b><span>→</span>
+      <b>MLlib / Milvus</b><span>→</span>
+      <b>航迹分析</b>
+    </div>
+  </div>
+</section>
+
+<section id="quality" class="view" hidden>
+    <div style="padding:0 0 12px">
+        <button onclick="showView('overview');history.replaceState(null,'','#overview')">
+            数据资源总览
+        </button>
+    </div>
+  <div class="heading"><h1>数据质量分析</h1><small>77,679,155 条记录</small></div>
+  <article class="panel">
+    <div class="panel-head"><h2>机场 — 字段质量矩阵</h2><small>检测异常比例</small></div>
+    <div id="quality-matrix" class="panel-body table-scroll"></div>
+  </article>
+  <div class="two">
+    <article class="panel">
+      <div class="panel-head"><h2>多尺度特征完整性</h2><small>EGLC</small></div>
+      <div class="panel-body" id="quality-scale"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>时间连续性</h2><small>窗口级统计</small></div>
+      <div class="panel-body" id="quality-gap"></div>
+    </article>
+  </div>
+</section>
+
+<section id="explore" class="view" hidden>
+  <div class="heading"><h1>航迹特征探索</h1><small>EGLC · 35,180 个窗口</small></div>
+  <div class="two" style="margin-top:0">
+    <article class="panel">
+      <div class="panel-head">
+        <h2>高维特征空间</h2>
+        <div>
+          <select id="embedding-method"><option>UMAP</option><option>PCA</option><option>t-SNE</option></select>
+          <select id="embedding-color">
+            <option value="hp">参考标签</option>
+            <option value="cluster">聚类类别</option>
+          </select>
+        </div>
+      </div>
+      <canvas id="embedding-canvas" width="740" height="470"></canvas>
+      <div class="legend" id="embedding-legend"></div>
+      <div class="matrix-note" id="embedding-metric"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <h2>航迹窗口矩阵</h2>
+        <select id="matrix-method">
+          <option value="euclidean">欧氏相异度</option>
+          <option value="cosine">余弦相似度</option>
+        </select>
+      </div>
+      <canvas id="distance-canvas" width="650" height="520"></canvas>
+      <div id="matrix-value" class="matrix-note">1,000 × 1,000</div>
+    </article>
+  </div>
+
+  <div class="two">
+    <article class="panel">
+      <div class="panel-head"><h2>窗口 A</h2><button class="control" id="find-neighbors">相似航迹</button></div>
+      <canvas id="track-a" width="640" height="300"></canvas>
+      <div class="track-meta" id="meta-a"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>窗口 B</h2></div>
+      <canvas id="track-b" width="640" height="300"></canvas>
+      <div class="track-meta" id="meta-b"></div>
+    </article>
+  </div>
+  <div class="two">
+    <article class="panel">
+      <div class="panel-head"><h2>多尺度特征剖面</h2><small>样本范围归一化</small></div>
+      <canvas id="parallel" width="740" height="300"></canvas>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>特征相关矩阵</h2>
+        <select id="correlation-method"><option value="pearson">Pearson</option><option value="spearman">Spearman</option></select>
+      </div>
+      <div id="correlation" class="panel-body table-scroll"></div>
+    </article>
+  </div>
+  <div class="two">
+    <article class="panel">
+      <div class="panel-head"><h2>聚类评价</h2><small>K-Means</small></div>
+      <div id="cluster-evaluation" class="panel-body"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>航迹模式分布</h2><small>K = 2</small></div>
+      <div id="cluster-profiles" class="panel-body table-scroll"></div>
+    </article>
+  </div>
+</section>
+
+<section id="retrieval" class="view" hidden>
+  <div class="heading"><h1>相似航迹检索</h1><small>Milvus Lite · HNSW</small></div>
+  <article class="panel">
+    <div class="panel-head">
+      <h2>查询窗口</h2>
+      <select id="query-select"></select>
+    </div>
+    <div class="track-meta" id="query-status">已保存检索结果 · ef = 64 · 排除查询航班</div>
+  </article>
+  <div class="two">
+    <article class="panel">
+      <div class="panel-head"><h2>查询航迹</h2></div>
+      <canvas id="query-track" width="700" height="330"></canvas>
+      <div id="query-meta" class="track-meta"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>相似航迹</h2><small id="neighbor-rank"></small></div>
+      <canvas id="neighbor-track" width="700" height="330"></canvas>
+      <div id="neighbor-meta" class="track-meta"></div>
+    </article>
+  </div>
+  <div class="two">
+    <article class="panel">
+      <div class="panel-head"><h2>Top-10 检索结果</h2><small>平方欧氏距离</small></div>
+      <div id="neighbor-table" class="panel-body table-scroll"></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>索引性能对照</h2><small>24,087 条向量</small></div>
+      <div id="benchmark" class="panel-body table-scroll"></div>
+    </article>
+  </div>
+</section>
+
+<footer>数据来源：2019 年公开 ADS-B 航迹及盘旋标注 · Hadoop / Spark / Milvus</footer>
+
+<section id="ops-root" hidden></section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const root="analysis-assets/";
+const json=name=>fetch(root+name+".json").then(r=>{
+  if(!r.ok)throw Error(name+": HTTP "+r.status);
+  return r.json();
+});
+const text=name=>fetch(root+name).then(r=>{
+  if(!r.ok)throw Error(name+": HTTP "+r.status);
+  return r.text();
+});
+const fmt=(x,n=3)=>x==null?"—":Number(x).toFixed(n);
+const pct=x=>fmt(x*100,2)+"%";
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fields=["short","base","long"].flatMap(s=>["net_turn","closure","direction_consistency"].map(f=>s+"_"+f));
+const labels=["3m 转向","3m 闭合","3m 一致性","6m 转向","6m 闭合","6m 一致性","12m 转向","12m 闭合","12m 一致性"];
+const D={},trackCache=new Map(),matrixCache=new Map();
+let selectedA=0,selectedB=1,selectionVersion=0,queryVersion=0;
+let currentMatrix=null,scatterPoints=[];
+
+function failure(e){
+  $("error").hidden=false;
+  $("error").textContent=e.message||String(e);
+}
+
+function showView(name){
+  if(name.startsWith("ops-")){
+    document.querySelectorAll(".view").forEach(v=>v.hidden=true);
+    document.querySelectorAll("nav button").forEach(
+        b=>b.classList.toggle("active",b.dataset.view===name)
+    );
+    AeroOperations.mount(document.getElementById("ops-root"));
+    AeroOperations.show(name.slice(4));
+    window.scrollTo(0,0);
+    return;
+  }
+  AeroOperations.hide();
+
+  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!==name);
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+  if(name==="explore"&&D.samples)renderMatrix().catch(failure);
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll("nav button[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+
+function table(id,heads,rows){
+  $(id).innerHTML="<table><thead><tr>"+heads.map(h=>"<th>"+esc(h)+"</th>").join("")+"</tr></thead><tbody>"+
+  rows.map(r=>"<tr>"+r.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+}
+
+function context(id){
+  const c=$(id),g=c.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+  return [c,g];
+}
+
+function scatter(id,method,colorMode){
+  const [c,g]=context(id);
+  const rows=D.samples;
+  const xs=rows.map(r=>Number(r[method+"_x"]));
+  const ys=rows.map(r=>Number(r[method+"_y"]));
+  const loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys);
+  const px=x=>40+(x-loX)/(hiX-loX||1)*(c.width-65);
+  const py=y=>c.height-35-(y-loY)/(hiY-loY||1)*(c.height-65);
+
+  g.strokeStyle="#e4ebed";
+  for(let i=0;i<=5;i++){
+    const x=40+i*(c.width-65)/5,y=30+i*(c.height-65)/5;
+    g.beginPath();g.moveTo(x,30);g.lineTo(x,c.height-35);g.stroke();
+    g.beginPath();g.moveTo(40,y);g.lineTo(c.width-25,y);g.stroke();
+  }
+
+  const pts=rows.map((r,i)=>({x:px(xs[i]),y:py(ys[i]),i}));
+  const order=pts.slice().sort((a,b)=>Number(rows[a.i].hp)-Number(rows[b.i].hp));
+  order.forEach(p=>{
+    const r=rows[p.i],cluster=D.clusters.get(String(r.window_id));
+    g.fillStyle=colorMode==="cluster"?(cluster===0?"#177c7c":cluster===1?"#829aa6":"#c2c8c8"):(r.hp?"#b46b36":"#8ca6ae");
+    g.globalAlpha=r.hp?0.95:0.58;
+    g.beginPath();g.arc(p.x,p.y,r.hp?3.8:2.4,0,Math.PI*2);g.fill();
+  });
+  g.globalAlpha=1;
+
+  if(id==="embedding-canvas"){
+    scatterPoints=pts;
+    [selectedA,selectedB].forEach((i,j)=>{
+      const p=pts[i];g.strokeStyle=j?"#587e95":"#173b44";g.lineWidth=2;
+      g.beginPath();g.arc(p.x,p.y,7,0,Math.PI*2);g.stroke();
+    });
+  }
+  g.fillStyle="#71858d";g.font="12px Arial";
+  g.fillText(method+" 1",c.width-80,c.height-10);
+  g.fillText(method+" 2",8,17);
+}
+
+function coords(e,c){
+  const r=c.getBoundingClientRect();
+  return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];
+}
+
+function geo(id,tracks){
+  const [c,g]=context(id);
+  const points=tracks.flatMap(t=>t.points).filter(p=>p[1]!=null&&p[2]!=null);
+  if(!points.length)return;
+  const lat=points.reduce((s,p)=>s+Number(p[1]),0)/points.length;
+  const factor=Math.cos(lat*Math.PI/180);
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(const p of points){
+    x0=Math.min(x0,p[2]*factor);x1=Math.max(x1,p[2]*factor);
+    y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);
+  }
+  const scale=Math.min((c.width-90)/Math.max(x1-x0,.005),(c.height-65)/Math.max(y1-y0,.005));
+  const px=lon=>c.width/2+(lon*factor-(x0+x1)/2)*scale;
+  const py=lat=>c.height/2-(lat-(y0+y1)/2)*scale;
+  g.fillStyle="#f3f7f7";g.fillRect(38,15,c.width-56,c.height-44);
+  g.strokeStyle="#dce6e7";g.font="10px Arial";g.fillStyle="#71858d";
+  for(let i=0;i<=4;i++){
+    const x=x0+(x1-x0)*i/4,y=y0+(y1-y0)*i/4;
+    g.beginPath();g.moveTo(px(x/factor),15);g.lineTo(px(x/factor),c.height-29);g.stroke();
+    g.beginPath();g.moveTo(38,py(y));g.lineTo(c.width-18,py(y));g.stroke();
+    g.fillText((x/factor).toFixed(2)+"°",px(x/factor)-17,c.height-10);
+    g.fillText(y.toFixed(2)+"°",1,py(y));
+  }
+  tracks.slice().sort((a,b)=>a.holding-b.holding).forEach(t=>{
+    g.strokeStyle=t.holding?"#b46b36":"#7195a2";
+    g.globalAlpha=tracks.length>1?(t.holding?.8:.38):1;
+    g.lineWidth=tracks.length>1?1.3:2.7;
+    g.beginPath();
+    t.points.forEach((p,i)=>{
+      if(!i||p[0]-t.points[i-1][0]>15)g.moveTo(px(p[2]),py(p[1]));
+      else g.lineTo(px(p[2]),py(p[1]));
+    });
+    g.stroke();g.globalAlpha=1;
+    if(tracks.length===1){
+      [t.points[0],t.points[t.points.length-1]].forEach((p,i)=>{
+        g.fillStyle=i?"#b46b36":"#177c7c";g.beginPath();
+        g.arc(px(p[2]),py(p[1]),4,0,Math.PI*2);g.fill();
+      });
+    }
+  });
+  const km=111.195*60/scale;
+  g.strokeStyle="#45646e";g.lineWidth=2;
+  g.beginPath();g.moveTo(c.width-98,c.height-44);g.lineTo(c.width-38,c.height-44);g.stroke();
+  g.fillStyle="#45646e";g.fillText(km.toFixed(1)+" km",c.width-98,c.height-49);
+}
+
+async function getTrack(key){
+  key=String(key);
+  if(!trackCache.has(key)){
+    if(!D.manifest[key])throw Error("航迹不存在: "+key);
+    trackCache.set(key,await json("tracks/"+D.manifest[key].replace(/\.json$/,"")));
+  }
+  return trackCache.get(key);
+}
+
+function trackMeta(t,key){
+  const start=new Date(t.start*1000).toISOString().slice(0,19).replace("T"," ");
+  return `${t.flight} · ${key} · ${start} UTC · ${t.points.length} 点 · ${t.holding?"参考盘旋":"非盘旋"}`;
+}
+
+function parallel(){
+  const [c,g]=context("parallel");
+  const rows=D.samples;
+  const min=fields.map(k=>Math.min(...rows.filter(r=>r[k]!=null).map(r=>Number(r[k]))));
+  const max=fields.map(k=>Math.max(...rows.filter(r=>r[k]!=null).map(r=>Number(r[k]))));
+  const xx=i=>40+i*(c.width-80)/8;
+  const yy=(v,i)=>c.height-45-(v-min[i])/(max[i]-min[i]||1)*(c.height-85);
+  g.font="11px Arial";g.fillStyle="#71858d";g.strokeStyle="#dce5e7";
+  fields.forEach((k,i)=>{
+    g.beginPath();g.moveTo(xx(i),30);g.lineTo(xx(i),c.height-45);g.stroke();
+    g.textAlign="center";g.fillText(labels[i],xx(i),c.height-20);
+  });
+  function line(r,color,alpha,width){
+    g.strokeStyle=color;g.globalAlpha=alpha;g.lineWidth=width;g.beginPath();
+    fields.forEach((k,i)=>{
+      if(r[k]==null)return;
+      if(!i||r[fields[i-1]]==null)g.moveTo(xx(i),yy(r[k],i));
+      else g.lineTo(xx(i),yy(r[k],i));
+    });g.stroke();
+  }
+  rows.filter((r,i)=>i%8===0).forEach(r=>line(r,"#8ba5aa",.11,1));
+  line(rows[selectedA],"#177c7c",1,2.5);
+  line(rows[selectedB],"#b46b36",1,2.5);
+  g.globalAlpha=1;g.textAlign="left";
+}
+
+async function selectPair(a,b){
+  selectedA=a;selectedB=b;
+  const token=++selectionVersion;
+  updateEmbedding();parallel();paintMatrix();
+  const ka=String(D.samples[a].window_id),kb=String(D.samples[b].window_id);
+  const [ta,tb]=await Promise.all([getTrack(ka),getTrack(kb)]);
+  if(token!==selectionVersion)return;
+  geo("track-a",[ta]);geo("track-b",[tb]);
+  $("meta-a").textContent=trackMeta(ta,ka);
+  $("meta-b").textContent=trackMeta(tb,kb);
+  $("find-neighbors").disabled=!D.byQuery.has(ka);
+}
+
+function updateEmbedding(){
+  const m=$("embedding-method").value,mode=$("embedding-color").value;
+  scatter("embedding-canvas",m,mode);
+  const r=D.embeddingMetrics.find(v=>v.method===m);
+  $("embedding-metric").textContent=`Trustworthiness ${fmt(r.trustworthiness,4)} · ${fmt(r.seconds,3)} s`;
+  $("embedding-legend").innerHTML=mode==="hp"?
+    '<span><i class="dot" style="background:#b46b36"></i>盘旋</span><span><i class="dot" style="background:#8ca6ae"></i>非盘旋</span>':
+    '<span><i class="dot" style="background:#177c7c"></i>簇 0</span><span><i class="dot" style="background:#829aa6"></i>簇 1</span>';
+}
+
+function colorMix(a,b,t){
+  t=Math.max(0,Math.min(1,t));
+  return a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+}
+
+async function renderMatrix(){
+  const name=$("matrix-method").value;
+  if(!matrixCache.has(name)){
+    $("matrix-value").textContent="正在读取矩阵";
+    const r=await fetch(root+name+".bin");
+    if(!r.ok)throw Error("矩阵读取失败");
+    const v=new Float32Array(await r.arrayBuffer());
+    if(v.length!==1000000)throw Error("矩阵尺寸异常");
+    const image=document.createElement("canvas");
+    image.width=image.height=1000;
+    const g=image.getContext("2d"),pixels=g.createImageData(1000,1000);
+    const max=D.matrixMeta[name].max;
+    for(let i=0;i<v.length;i++){
+      let rgb;
+      if(name==="cosine"){
+        rgb=v[i]<0?colorMix([55,103,145],[245,245,241],v[i]+1):colorMix([245,245,241],[175,83,50],v[i]);
+      }else{
+        rgb=colorMix([245,248,247],[16,83,92],v[i]/(max||1));
+      }
+      pixels.data.set([...rgb,255],i*4);
+    }
+    g.putImageData(pixels,0,0);
+    matrixCache.set(name,{v,image});
+  }
+  if($("matrix-method").value!==name)return;
+  currentMatrix={name,...matrixCache.get(name)};
+  paintMatrix();
+}
+
+function paintMatrix(){
+  if(!currentMatrix)return;
+  const [c,g]=context("distance-canvas"),m=currentMatrix;
+  const x=70,y=17,w=470;
+  g.imageSmoothingEnabled=false;g.drawImage(m.image,x,y,w,w);
+  g.strokeStyle="#233f48";g.lineWidth=1;g.strokeRect(x,y,w,w);
+  g.strokeStyle="#b46b36";
+  g.strokeRect(x+selectedB/1000*w-2,y+selectedA/1000*w-2,5,5);
+  g.fillStyle="#71858d";g.font="11px Arial";
+  [0,250,500,750,999].forEach(i=>{
+    g.fillText(String(i+1),x+i/1000*w-8,507);
+    g.fillText(String(i+1),25,y+i/1000*w+4);
+  });
+  const max=D.matrixMeta[m.name].max;
+  for(let i=0;i<200;i++){
+    const t=i/199;
+    const rgb=m.name==="cosine"?(t<.5?colorMix([55,103,145],[245,245,241],t*2):colorMix([245,245,241],[175,83,50],t*2-1)):colorMix([245,248,247],[16,83,92],t);
+    g.fillStyle=`rgb(${rgb.join(",")})`;g.fillRect(570,25+i,14,1);
+  }
+  g.fillStyle="#71858d";
+  g.fillText(m.name==="cosine"?"−1":"0",592,32);
+  g.fillText(m.name==="cosine"?"1":fmt(max,1),592,225);
+  $("matrix-value").textContent=`窗口 ${selectedA+1} × ${selectedB+1} · 数值 ${fmt(m.v[selectedA*1000+selectedB],4)}`;
+}
+
+function matrixCell(e){
+  const [x,y]=coords(e,$("distance-canvas"));
+  if(x<70||x>=540||y<17||y>=487)return null;
+  return [Math.floor((y-17)/470*1000),Math.floor((x-70)/470*1000)];
+}
+
+$("distance-canvas").onclick=e=>{
+  const cell=matrixCell(e);
+  if(cell&&currentMatrix)selectPair(...cell).catch(failure);
+};
+
+$("distance-canvas").onmousemove=e=>{
+  const cell=matrixCell(e);
+  if(cell&&currentMatrix){
+    const [a,b]=cell;
+    $("matrix-value").textContent=`窗口 ${a+1} × ${b+1} · 数值 ${fmt(currentMatrix.v[a*1000+b],4)}`;
+  }
+};
+
+$("embedding-canvas").onclick=e=>{
+  const [x,y]=coords(e,$("embedding-canvas"));
+  let nearest=null,best=144;
+  scatterPoints.forEach(p=>{
+    const d=(p.x-x)**2+(p.y-y)**2;
+    if(d<best){best=d;nearest=p.i;}
+  });
+  if(nearest!=null)selectPair(nearest,selectedA).catch(failure);
+};
+
+function correlation(){
+  const name=$("correlation-method").value;
+  const rows=D[name];
+  let h='<table class="corr"><tr><th></th>'+labels.map(l=>`<th>${l}</th>`).join("")+"</tr>";
+  rows.forEach((r,i)=>{
+    h+=`<tr><th>${labels[i]}</th>`;
+    fields.forEach(k=>{
+      const v=r[k];
+      const rgb=v==null?[232,236,237]:v<0?colorMix([245,245,241],[55,103,145],-v):colorMix([245,245,241],[175,83,50],v);
+      h+=`<td title="${esc(k)}" style="background:rgb(${rgb.join(",")});color:${Math.abs(v)>.68?"white":"#203942"}">${fmt(v,2)}</td>`;
+    });
+    h+="</tr>";
+  });
+  $("correlation").innerHTML=h+"</table>";
+}
+
+function benchmark(id,rows){
+  table(id,["索引","Recall@10","P@10","P95 (ms)"],rows.map(r=>[r.method,pct(r.recall_at_10),pct(r.precision_at_10),fmt(r.p95_ms,2)]));
+}
+
+async function showNeighbor(i){
+  const q=$("query-select").value,token=++queryVersion;
+  const rows=D.byQuery.get(q),r=rows[i];
+  if(!r)return;
+  const [a,b]=await Promise.all([getTrack(q),getTrack(r.neighbor_window)]);
+  if(token!==queryVersion)return;
+  geo("query-track",[a]);geo("neighbor-track",[b]);
+  $("query-meta").textContent=trackMeta(a,q);
+  $("neighbor-meta").textContent=trackMeta(b,r.neighbor_window);
+  $("neighbor-rank").textContent=`Rank ${r.rank} · ${fmt(r.distance_squared,4)}`;
+  $("neighbor-table").querySelectorAll("tbody tr").forEach((tr,j)=>tr.classList.toggle("selected",i===j));
+}
+
+function queryChanged(){
+  const rows=D.byQuery.get($("query-select").value);
+  if(!rows)return;
+  table("neighbor-table",["排名","航班","距离","参考标签"],rows.map(r=>[r.rank,r.neighbor_flight,fmt(r.distance_squared,4),r.holding?"盘旋":"非盘旋"]));
+  $("neighbor-table").querySelectorAll("tbody tr").forEach((tr,i)=>{
+    tr.classList.add("selectable");tr.onclick=()=>showNeighbor(i).catch(failure);
+  });
+  showNeighbor(0).catch(failure);
+}
+
+async function boot(){
+  const names=["embeddings","embedding_metrics","pearson","spearman","cluster_assignments","cluster_evaluation","cluster_profiles","multiscale_quality","milvus_benchmark","milvus_neighbors","matrix_metadata","tracks_manifest","overview_tracks"];
+  const values=await Promise.all(names.map(json));
+  names.forEach((n,i)=>D[n]=values[i]);
+  D.samples=D.embeddings;
+  D.embeddingMetrics=D.embedding_metrics;
+  D.matrixMeta=D.matrix_metadata;
+  D.manifest=D.tracks_manifest;
+  D.clusters=new Map(D.cluster_assignments.map(r=>[String(r.window_id),r.cluster]));
+  D.byQuery=new Map();
+  D.milvus_neighbors.forEach(r=>{
+    const q=String(r.query_window);
+    if(!D.byQuery.has(q))D.byQuery.set(q,[]);
+    D.byQuery.get(q).push(r);
+  });
+  D.byQuery.forEach(a=>a.sort((x,y)=>x.rank-y.rank));
+
+  const csv=(await text("quality-profile-raw.csv")).trim().split(/\r?\n/);
+  const keys=csv.shift().split(",");
+  const quality=csv.map(l=>Object.fromEntries(l.split(",").map((v,i)=>[keys[i],v])));
+  const airports=[...new Set(quality.map(r=>r.airport))];
+  const qfields=[...new Set(quality.map(r=>r.field))];
+  const qmap=new Map(quality.map(r=>[r.airport+"|"+r.field,r]));
+
+  $("origin-bars").innerHTML=quality.filter(r=>r.field==="origin").map(r=>
+    `<div class="bar-row"><b>${esc(r.airport)}</b><div class="bar-bg"><div class="bar-fill" style="width:${Number(r.invalid_rate)/.30*100}%"></div></div><span>${pct(r.invalid_rate)}</span></div>`
+  ).join("");
+
+  let h='<table><tr><th>机场</th>'+qfields.map(k=>`<th>${esc(k)}</th>`).join("")+"</tr>";
+  airports.forEach(a=>{
+    h+=`<tr><td>${esc(a)}</td>`;
+    qfields.forEach(f=>{
+      const r=qmap.get(a+"|"+f),v=r?Number(r.invalid_rate):null;
+      h+=v==null?"<td>—</td>":`<td title="Null: ${r.null}; Blank: ${r.blank}; NaN/Inf: ${r.nonfinite}; Range: ${r.out_of_range}" style="background:${v?`rgba(180,107,54,${.15+v*2})`:"#edf4f2"}">${pct(v)}</td>`;
+    });
+    h+="</tr>";
+  });
+  $("quality-matrix").innerHTML=h+"</table>";
+
+  table("quality-scale",["尺度","类别","窗口","闭合度缺失","缺失率"],D.multiscale_quality.map(r=>[r.scale,r.holding?"盘旋":"非盘旋",r.windows,r.missing_closure,pct(r.missing_rate)]));
+  table("quality-gap",["尺度","类别","平均覆盖率","最大间隔 > 15s"],D.multiscale_quality.map(r=>[r.scale,r.holding?"盘旋":"非盘旋",pct(r.mean_coverage),r.gap_over_15]));
+
+  const tracks=Object.values(D.overview_tracks);
+  $("overview-count").textContent=tracks.length+" 个代表性窗口";
+  geo("overview-map",tracks);
+  scatter("overview-scatter","UMAP","hp");
+  benchmark("overview-benchmark",D.milvus_benchmark.filter(r=>["Exact","LSH-2","LSH-4","HNSW-64"].includes(r.method)));
+  benchmark("benchmark",D.milvus_benchmark);
+  correlation();
+
+  table("cluster-evaluation",["K","Silhouette","DBI"],D.cluster_evaluation.map(r=>[r.k,fmt(r.silhouette,4),fmt(r.DBI,4)]));
+  table("cluster-profiles",["簇","窗口","正窗口","转向角","闭合度","正样本比例"],D.cluster_profiles.map(r=>[r.cluster,r.windows,r.positive,fmt(r.mean_turn,2),fmt(r.mean_closure,3),pct(r.positive_rate)]));
+
+  $("query-select").innerHTML=[...D.byQuery.keys()].map(q=>`<option value="${esc(q)}">${esc(q)}</option>`).join("");
+  $("query-select").onchange=queryChanged;
+  $("overview-method").onchange=e=>scatter("overview-scatter",e.target.value,"hp");
+  $("embedding-method").onchange=updateEmbedding;
+  $("embedding-color").onchange=updateEmbedding;
+  $("correlation-method").onchange=correlation;
+  $("matrix-method").onchange=()=>renderMatrix().catch(failure);
+
+  $("find-neighbors").onclick=()=>{
+    const q=String(D.samples[selectedA].window_id);
+    if(!D.byQuery.has(q))return;
+    $("query-select").value=q;
+    showView("retrieval");queryChanged();
+  };
+
+  await selectPair(0,1);
+  queryChanged();
+}
+
+function restoreView(){
+  const name=location.hash.slice(1);
+  const allowed=[
+    "ops-overview","ops-hotspots","ops-events","ops-evaluation",
+    "overview","quality","explore","retrieval"
+  ];
+  showView(allowed.includes(name)?name:"ops-overview");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    history.replaceState(null,"","#"+b.dataset.view);
+  });
+});
+window.addEventListener("hashchange",restoreView);
+boot().then(restoreView).catch(failure);
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+#!/bin/bash
+# API 采集 -> HDFS -> Spark 清洗 -> 冻结 RF 推理 -> 候选事件与图
+#   bash run_live_api.sh collect 150   # 后台采集 150 分钟（立即返回）
+#   bash run_live_api.sh process       # 采集够了以后（可以采集中途就跑）处理当前已采到的数据
+set -eo pipefail
+source /etc/profile.d/bigdata.sh
+cd /home/hadoop/adsb
+
+LIVE=/home/hadoop/adsb/live_api
+PY=/home/hadoop/.venvs/adsb-ml/bin/python
+export PYSPARK_PYTHON=$PY
+export PYSPARK_DRIVER_PYTHON=$PY
+MASTER_IP=${MASTER_IP:?set MASTER_IP to the master private IP}
+DRIVER_PORT=${DRIVER_PORT:-47000}
+
+case "${1:?collect|process}" in
+collect)
+    mkdir -p "$LIVE/raw"
+    nohup "$PY" "$LIVE/collect_adsb_live.py" "$LIVE/raw" --minutes "${2:-150}" --interval 5 \
+        > "$LIVE/collect.log" 2>&1 &
+    echo "collector pid $!  (tail -f $LIVE/collect.log)"
+    ;;
+process)
+    RUN=live-$(date -u +%Y%m%dT%H%M%SZ)
+    OUT=outputs/$RUN
+    mkdir -p "$OUT"
+    echo "RUN=$RUN"
+    echo "== 1. raw snapshots"; ls -lh "$LIVE/raw"; wc -l "$LIVE"/raw/snapshots_*.jsonl
+    echo "== 2. JSONL -> arrival trajectories"
+    "$PY" "$LIVE/live_to_parquet.py" "$LIVE/raw" "$OUT/live_egll.parquet" | tee "$OUT/convert.log"
+    echo "== 3. upload to HDFS"
+    hdfs dfs -mkdir -p "/user/hadoop/adsb/live/$RUN"
+    hdfs dfs -put -f "$OUT/live_egll.parquet" "/user/hadoop/adsb/live/$RUN/"
+    hdfs dfs -ls -h "/user/hadoop/adsb/live/$RUN"
+    SUBMIT=(spark-submit --master spark://master:7077
+        --total-executor-cores 2 --executor-cores 1 --executor-memory 768m --driver-memory 768m
+        --conf spark.driver.host=master --conf spark.driver.bindAddress=$MASTER_IP
+        --conf spark.driver.port=$DRIVER_PORT --conf spark.driver.blockManager.port=$((DRIVER_PORT+1))
+        --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0
+        --conf spark.hadoop.dfs.client.use.datanode.hostname=true
+        --conf spark.sql.shuffle.partitions=16)
+    echo "== 4. Spark cleaning"
+    "${SUBMIT[@]}" "$LIVE/live_prepare.py" --input "hdfs:///user/hadoop/adsb/live/$RUN/live_egll.parquet" \
+        --output "hdfs:///user/hadoop/adsb/runs/$RUN-prepared" 2>&1 | grep -v " INFO " | tee "$OUT/prepare.log"
+    echo "== 5. frozen RF inference (model rf-egll-20261129T142319Z, threshold 0.46)"
+    "${SUBMIT[@]}" infer_unlabelled.py "hdfs:///user/hadoop/adsb/runs/$RUN-prepared" "$RUN-infer" \
+        2>&1 | grep -v " INFO " | tee "$OUT/infer.log"
+    echo "== 6. candidate events + figure"
+    "${SUBMIT[@]}" "$LIVE/live_events.py" --prepared "hdfs:///user/hadoop/adsb/runs/$RUN-prepared" \
+        --run "$RUN-infer" --out "$OUT" 2>&1 | grep -v " INFO " | tee "$OUT/events.log"
+    ls -lh "$OUT"
+    echo "LIVE_PIPELINE_DONE $RUN"
+    ;;
+esac

@@ -1,0 +1,77 @@
+import sys
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+from pyspark.sql.window import Window
+
+spark = SparkSession.builder.appName(
+    "ADSB-Flight-Stratified-Split"
+).getOrCreate()
+
+spark.sparkContext.setLogLevel("WARN")
+
+root = "hdfs:///user/hadoop/adsb/runs/"
+src = root + "geometry-egll-20261129T111238Z/features"
+dst = root + sys.argv[1] + "/flight_split"
+
+keys = ["airport", "trajectory_id"]
+
+try:
+    df = spark.read.parquet(src)
+
+    flights = df.groupBy(*keys).agg(
+        F.max(F.col("hp").cast("int")).alias("has_positive")
+    )
+
+    w = Window.partitionBy("airport", "has_positive")
+
+    order = w.orderBy(
+        F.xxhash64("trajectory_id", F.lit(42)),
+        F.col("trajectory_id")
+    )
+
+    split = flights.withColumn(
+        "rank", F.row_number().over(order)
+    ).withColumn(
+        "total", F.count("*").over(w)
+    ).withColumn(
+        "split",
+        F.when(F.col("rank") <= F.floor(F.col("total") * 0.7), "train")
+        .when(F.col("rank") <= F.floor(F.col("total") * 0.85), "validation")
+        .otherwise("test")
+    ).select(*keys, "has_positive", "split")
+
+    split.write.parquet(dst)
+
+    saved = spark.read.parquet(dst)
+
+    overlap = saved.groupBy(*keys).count().where(
+        F.col("count") != 1
+    ).count()
+
+    joined = df.join(saved, keys, "inner")
+
+    stats = joined.groupBy("split").agg(
+        F.count("*").alias("windows"),
+        F.countDistinct("trajectory_id").alias("flights"),
+        F.sum(F.col("hp").cast("int")).alias("positive_windows"),
+        F.countDistinct(
+            F.when(F.col("hp").cast("int") == 1, F.col("trajectory_id"))
+        ).alias("positive_flights")
+    )
+
+    rows = stats.collect()
+
+    stats.orderBy("split").show(truncate=False)
+
+    assert sum(r.windows for r in rows) == 357920
+    assert sum(r.positive_windows for r in rows) == 46524
+    assert sum(r.flights for r in rows) == 38550
+    assert len(rows) == 3
+    assert all(r.positive_windows > 0 for r in rows)
+    assert overlap == 0
+
+    print("Flight overlap:", overlap)
+    print("FLIGHT_SPLIT_SUCCESS")
+
+finally:
+    spark.stop()

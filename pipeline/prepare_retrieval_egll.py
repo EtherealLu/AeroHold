@@ -1,0 +1,105 @@
+import sys
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+from pyspark.sql.window import Window
+
+spark = SparkSession.builder.appName(
+    "ADSB-Retrieval-Reference"
+).getOrCreate()
+
+spark.sparkContext.setLogLevel("WARN")
+
+root = "hdfs:///user/hadoop/adsb/runs/"
+src = root + "geometry-egll-20261129T111238Z/features"
+split = root + "split-egll-20261129T134908Z/flight_split"
+rf = root + "rf-egll-20261129T142319Z/validation/RF-Multi"
+dst = root + sys.argv[1]
+
+keys = ["airport", "trajectory_id"]
+
+cols = [
+    f"{s}_{f}"
+    for s in ["short", "base", "long"]
+    for f in ["net_turn", "closure", "direction_consistency"]
+]
+
+try:
+    df = spark.read.parquet(src).join(
+        spark.read.parquet(split), keys, "inner"
+    ).withColumn("label", F.col("hp").cast("double"))
+
+    for c in cols:
+        v = F.col(c).cast("double")
+        df = df.withColumn(
+            c, F.when(~F.isnan(v) & (F.abs(v) < float("inf")), v)
+        )
+
+    complete = F.lit(True)
+
+    for c in cols:
+        complete = complete & F.col(c).isNotNull()
+
+    df = df.withColumn("complete", complete)
+
+    fields = keys + ["window_id", "label", "complete"] + cols
+
+    w = Window.partitionBy(
+        *keys, "label"
+    ).orderBy(
+        F.xxhash64("window_id", F.lit(42)),
+        F.col("window_id")
+    )
+
+    reference = df.where(
+        "split = 'train' AND complete"
+    ).select(*fields).withColumn(
+        "rank", F.row_number().over(w)
+    ).where("rank <= 4").drop("rank")
+
+    reference.coalesce(4).write.parquet(dst + "/reference")
+
+    scores = spark.read.parquet(rf).select(
+        *keys, "window_id", "label", "score"
+    )
+
+    validation = df.where(
+        "split = 'validation'"
+    ).select(*fields).join(
+        scores,
+        keys + ["window_id", "label"],
+        "inner"
+    )
+
+    validation.coalesce(4).write.parquet(dst + "/validation")
+
+    ref = spark.read.parquet(dst + "/reference")
+    val = spark.read.parquet(dst + "/validation")
+
+    print("REFERENCE BANK")
+
+    ref.groupBy("label").agg(
+        F.count("*").alias("windows"),
+        F.countDistinct("trajectory_id").alias("flights")
+    ).show()
+
+    print("VALIDATION QUERIES")
+
+    val.groupBy("complete", "label").count().show()
+
+    overlap = ref.select(*keys).distinct().join(
+        val.select(*keys).distinct(),
+        keys,
+        "inner"
+    ).count()
+
+    assert val.count() == 53596
+    assert val.select("window_id").distinct().count() == 53596
+    assert val.where("label = 1").count() == 6985
+    assert overlap == 0
+
+    print("Reference windows:", ref.count())
+    print("Flight overlap:", overlap)
+    print("RETRIEVAL_DATA_SUCCESS")
+
+finally:
+    spark.stop()
