@@ -124,7 +124,6 @@ h2{font-size:15px}
     <button data-view="explore">特征探索</button>
     <button data-view="retrieval">相似航迹</button>
     <button data-view="ops-evaluation">算法评价</button>
-    <button id="ar-workbench-link" onclick="window.open('aerohold.html','_blank','noopener')">航迹识别工作台</button>
 </nav>
   <div class="period">2019.10.01 — 2019.11.30 · UTC</div>
 </header>
@@ -696,9 +695,15 @@ async function boot(){
   });
   D.byQuery.forEach(a=>a.sort((x,y)=>x.rank-y.rank));
 
-  const csv=(await text("quality-profile-raw.csv")).trim().split(/\r?\n/);
-  const keys=csv.shift().split(",");
-  const quality=csv.map(l=>Object.fromEntries(l.split(",").map((v,i)=>[keys[i],v])));
+  let quality=[];
+  try{
+    const csv=(await text("quality-profile-raw.csv")).trim().split(/\r?\n/);
+    const cols=csv.shift().split(",");
+    quality=csv.map(l=>Object.fromEntries(l.split(",").map((v,i)=>[cols[i],v])));
+  }catch(e){
+    quality=[];
+    console.warn("quality-profile-raw.csv 未随仓库提供，字段质量矩阵为空；需在数据准备步骤重新生成。");
+  }
   const airports=[...new Set(quality.map(r=>r.airport))];
   const qfields=[...new Set(quality.map(r=>r.field))];
   const qmap=new Map(quality.map(r=>[r.airport+"|"+r.field,r]));

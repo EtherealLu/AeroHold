@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="620" viewBox="0 0 1040 620">
+<rect width="1040" height="620" fill="white"/>
+<text x="520" y="37" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" text-anchor="middle" fill="#263746" font-weight="600">EGLL 验证集</text>
+<line x1="95" y1="505.0" x2="985" y2="505.0" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="510.0" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">84.8</text>
+<line x1="95" y1="450.62499999999955" x2="985" y2="450.62499999999955" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="455.62499999999955" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">85</text>
+<line x1="95" y1="396.24999999999903" x2="985" y2="396.24999999999903" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="401.24999999999903" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">85.2</text>
+<line x1="95" y1="341.8749999999985" x2="985" y2="341.8749999999985" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="346.8749999999985" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">85.4</text>
+<line x1="95" y1="287.50000000000193" x2="985" y2="287.50000000000193" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="292.50000000000193" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">85.6</text>
+<line x1="95" y1="233.12500000000142" x2="985" y2="233.12500000000142" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="238.12500000000142" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">85.8</text>
+<line x1="95" y1="178.75000000000097" x2="985" y2="178.75000000000097" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="183.75000000000097" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">86</text>
+<line x1="95" y1="124.37500000000045" x2="985" y2="124.37500000000045" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="129.37500000000045" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">86.2</text>
+<line x1="95" y1="70.0" x2="985" y2="70.0" stroke="#e2e7eb" stroke-width="1" stroke-dasharray=""/>
+<text x="83" y="75.0" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="end" fill="#263746" font-weight="400">86.4</text>
+<line x1="95.0" y1="505" x2="95.0" y2="510" stroke="#263746" stroke-width="1" stroke-dasharray=""/>
+<text x="95.0" y="529" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="middle" fill="#263746" font-weight="400">0</text>
+<line x1="273.0" y1="505" x2="273.0" y2="510" stroke="#263746" stroke-width="1" stroke-dasharray=""/>
+<text x="273.0" y="529" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="middle" fill="#263746" font-weight="400">20</text>
+<line x1="451.0" y1="505" x2="451.0" y2="510" stroke="#263746" stroke-width="1" stroke-dasharray=""/>
+<text x="451.0" y="529" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="middle" fill="#263746" font-weight="400">40</text>
+<line x1="629.0" y1="505" x2="629.0" y2="510" stroke="#263746" stroke-width="1" stroke-dasharray=""/>
+<text x="629.0" y="529" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="middle" fill="#263746" font-weight="400">60</text>
+<line x1="807.0" y1="505" x2="807.0" y2="510" stroke="#263746" stroke-width="1" stroke-dasharray=""/>
+<text x="807.0" y="529" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="middle" fill="#263746" font-weight="400">80</text>
+<line x1="985.0" y1="505" x2="985.0" y2="510" stroke="#263746" stroke-width="1" stroke-dasharray=""/>
+<text x="985.0" y="529" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="13" text-anchor="middle" fill="#263746" font-weight="400">100</text>
+<line x1="95" y1="70" x2="95" y2="505" stroke="#263746" stroke-width="1" stroke-dasharray=""/>
+<line x1="95" y1="505" x2="985" y2="505" stroke="#263746" stroke-width="1" stroke-dasharray=""/>
+<text x="540.0" y="562" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400">完整特征窗口的检索比例 (%)</text>
+<text x="37" y="287.5" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400" transform="rotate(-90 37 287.5)">F1-score (%)</text>
+<line x1="95.0" y1="443.3973990515858" x2="985.0" y2="443.3973990515858" stroke="#9aa7b2" stroke-width="1.6" stroke-dasharray="6 4"/>
+<polyline points="108.00,370.32 121.67,331.77 165.35,205.49 210.95,164.79" fill="none" stroke="#376e9c" stroke-width="2.2" stroke-dasharray="" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.00293436293437" cy="370.3186239450721" r="4.5" fill="#376e9c" stroke="none" stroke-width="1.5"/>
+<text x="108.00293436293437" y="357.3186239450721" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="12" text-anchor="middle" fill="#376e9c" font-weight="400">0.05</text>
+<circle cx="121.66563706563707" cy="331.76936243046475" r="4.5" fill="#376e9c" stroke="none" stroke-width="1.5"/>
+<text x="121.66563706563707" y="318.76936243046475" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="12" text-anchor="middle" fill="#376e9c" font-weight="400">0.1</text>
+<circle cx="165.34779922779921" cy="205.49180327868999" r="4.5" fill="#376e9c" stroke="none" stroke-width="1.5"/>
+<text x="165.34779922779921" y="192.49180327868999" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="12" text-anchor="middle" fill="#376e9c" font-weight="400">0.2</text>
+<circle cx="210.95428571428573" cy="164.7883414295652" r="4.5" fill="#376e9c" stroke="none" stroke-width="1.5"/>
+<circle cx="210.95428571428573" cy="164.7883414295652" r="8" fill="none" stroke="#bc763d" stroke-width="1.5"/>
+<text x="210.95428571428573" y="151.7883414295652" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="12" text-anchor="middle" fill="#376e9c" font-weight="400">0.3</text>
+<circle cx="985.0" cy="156.86135938474513" r="5.5" fill="#26847f" stroke="none" stroke-width="1.5"/>
+<circle cx="985.0" cy="181.92452043369656" r="5" fill="white" stroke="#bc763d" stroke-width="1.5"/>
+<rect x="660" y="315" width="280" height="135" fill="white"/>
+<line x1="677" y1="335" x2="711" y2="335" stroke="#9aa7b2" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="694" cy="335" r="3.5" fill="#9aa7b2" stroke="none" stroke-width="1.5"/>
+<text x="722" y="340" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="14" text-anchor="start" fill="#263746" font-weight="400">RF</text>
+<line x1="677" y1="365" x2="711" y2="365" stroke="#376e9c" stroke-width="2" stroke-dasharray=""/>
+<circle cx="694" cy="365" r="3.5" fill="#376e9c" stroke="none" stroke-width="1.5"/>
+<text x="722" y="370" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="14" text-anchor="start" fill="#263746" font-weight="400">选择性融合</text>
+<line x1="677" y1="395" x2="711" y2="395" stroke="#26847f" stroke-width="2" stroke-dasharray=""/>
+<circle cx="694" cy="395" r="3.5" fill="#26847f" stroke="none" stroke-width="1.5"/>
+<text x="722" y="400" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="14" text-anchor="start" fill="#263746" font-weight="400">全量融合</text>
+<line x1="677" y1="425" x2="711" y2="425" stroke="#bc763d" stroke-width="2" stroke-dasharray=""/>
+<circle cx="694" cy="425" r="3.5" fill="#bc763d" stroke="none" stroke-width="1.5"/>
+<text x="722" y="430" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="14" text-anchor="start" fill="#263746" font-weight="400">KNN 优先，RF 兜底</text>
+</svg>
