@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="540" viewBox="0 0 1080 540">
+<rect width="1080" height="540" fill="white"/>
+<text x="540" y="35" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" text-anchor="middle" fill="#263746" font-weight="600">EGLL 独立测试集</text>
+<text x="280" y="70" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="18" text-anchor="middle" fill="#263746" font-weight="600">(a) 多尺度 RF</text>
+<text x="197.5" y="93" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" text-anchor="middle" fill="#263746" font-weight="400">盘旋</text>
+<text x="101" y="187.5" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" text-anchor="end" fill="#263746" font-weight="400">盘旋</text>
+<text x="362.5" y="93" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" text-anchor="middle" fill="#263746" font-weight="400">非盘旋</text>
+<text x="101" y="352.5" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" text-anchor="end" fill="#263746" font-weight="400">非盘旋</text>
+<text x="280" y="482" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400">预测类别</text>
+<text x="33" y="270" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400" transform="rotate(-90 33 270)">参考类别</text>
+<rect x="115" y="105" width="163" height="163" fill="#427da7"/>
+<text x="197.5" y="175" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" text-anchor="middle" fill="white" font-weight="600">5,943</text>
+<text x="197.5" y="210" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="white" font-weight="400">85.54%</text>
+<rect x="280" y="105" width="163" height="163" fill="#d7e4ed"/>
+<text x="362.5" y="175" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" text-anchor="middle" fill="#263746" font-weight="600">1,005</text>
+<text x="362.5" y="210" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400">14.46%</text>
+<rect x="115" y="270" width="163" height="163" fill="#f0f6f9"/>
+<text x="197.5" y="340" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" text-anchor="middle" fill="#263746" font-weight="600">1,038</text>
+<text x="197.5" y="375" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400">2.21%</text>
+<rect x="280" y="270" width="163" height="163" fill="#296b9b"/>
+<text x="362.5" y="340" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" text-anchor="middle" fill="white" font-weight="600">45,936</text>
+<text x="362.5" y="375" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="white" font-weight="400">97.79%</text>
+<text x="810" y="70" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="18" text-anchor="middle" fill="#263746" font-weight="600">(b) 选择性融合</text>
+<text x="727.5" y="93" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" text-anchor="middle" fill="#263746" font-weight="400">盘旋</text>
+<text x="631" y="187.5" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" text-anchor="end" fill="#263746" font-weight="400">盘旋</text>
+<text x="892.5" y="93" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" text-anchor="middle" fill="#263746" font-weight="400">非盘旋</text>
+<text x="631" y="352.5" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" text-anchor="end" fill="#263746" font-weight="400">非盘旋</text>
+<text x="810" y="482" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400">预测类别</text>
+<text x="563" y="270" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400" transform="rotate(-90 563 270)">参考类别</text>
+<rect x="645" y="105" width="163" height="163" fill="#3b78a4"/>
+<text x="727.5" y="175" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" text-anchor="middle" fill="white" font-weight="600">6,180</text>
+<text x="727.5" y="210" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="white" font-weight="400">88.95%</text>
+<rect x="810" y="105" width="163" height="163" fill="#dee9f0"/>
+<text x="892.5" y="175" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" text-anchor="middle" fill="#263746" font-weight="600">768</text>
+<text x="892.5" y="210" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400">11.05%</text>
+<rect x="645" y="270" width="163" height="163" fill="#eff5f8"/>
+<text x="727.5" y="340" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" text-anchor="middle" fill="#263746" font-weight="600">1,293</text>
+<text x="727.5" y="375" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="#263746" font-weight="400">2.75%</text>
+<rect x="810" y="270" width="163" height="163" fill="#2a6c9c"/>
+<text x="892.5" y="340" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="29" text-anchor="middle" fill="white" font-weight="600">45,681</text>
+<text x="892.5" y="375" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="16" text-anchor="middle" fill="white" font-weight="400">97.25%</text>
+</svg>

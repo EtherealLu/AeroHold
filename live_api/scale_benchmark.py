@@ -51,6 +51,6 @@ try:
             w.writerow(["label", "app_id", "batches", "windows", "cores_max", "seconds", "hosts"])
         w.writerow([label, sc.applicationId, batches, n_windows, cores, f"{elapsed:.2f}", " ".join(hosts)])
     print("SCALING_RUN_SUCCESS", flush=True)
-    time.sleep(int(__import__("os").environ.get("HOLD_UI_SECONDS", "0")))  # keep 4040 open for screenshots
+    time.sleep(int(__import__("os").environ.get("HOLD_UI_SECONDS", "0")))
 finally:
     spark.stop()

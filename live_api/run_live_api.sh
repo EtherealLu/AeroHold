@@ -7,10 +7,10 @@ source /etc/profile.d/bigdata.sh
 cd /home/hadoop/adsb
 
 LIVE=/home/hadoop/adsb/live_api
-PY=/home/hadoop/.venvs/adsb-ml/bin/python
+PY=${LIVE_PY:-/home/hadoop/.venvs/adsb-ml/bin/python}
 export PYSPARK_PYTHON=$PY
 export PYSPARK_DRIVER_PYTHON=$PY
-MASTER_IP=${MASTER_IP:?set MASTER_IP to the master private IP}
+MASTER_IP=${MASTER_IP:-192.168.0.226}
 DRIVER_PORT=${DRIVER_PORT:-47000}
 
 case "${1:?collect|process}" in
@@ -32,7 +32,7 @@ process)
     hdfs dfs -mkdir -p "/user/hadoop/adsb/live/$RUN"
     hdfs dfs -put -f "$OUT/live_egll.parquet" "/user/hadoop/adsb/live/$RUN/"
     hdfs dfs -ls -h "/user/hadoop/adsb/live/$RUN"
-    SUBMIT=(spark-submit --master spark://master:7077
+    SUBMIT=(spark-submit --master ${LIVE_MASTER:-spark://master:7077}
         --total-executor-cores 2 --executor-cores 1 --executor-memory 768m --driver-memory 768m
         --conf spark.driver.host=master --conf spark.driver.bindAddress=$MASTER_IP
         --conf spark.driver.port=$DRIVER_PORT --conf spark.driver.blockManager.port=$((DRIVER_PORT+1))

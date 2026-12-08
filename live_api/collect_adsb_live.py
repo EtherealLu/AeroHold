@@ -28,7 +28,6 @@ def main():
     while time.time() < stop:
         t0 = time.time()
         day = datetime.now(timezone.utc).strftime("%Y%m%dT%H")
-        out.mkdir(parents=True, exist_ok=True)  # survive the directory being removed mid-run
         try:
             req = urllib.request.Request(URL, headers={"User-Agent": "bigdata-course-project/1.0"})
             body = json.loads(urllib.request.urlopen(req, timeout=20).read())

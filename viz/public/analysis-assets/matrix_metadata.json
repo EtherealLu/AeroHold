@@ -1,0 +1,1 @@
+{"euclidean": {"shape": [1000, 1000], "min": 0.0, "max": 17.11754035949707, "dtype": "float32-le"}, "cosine": {"shape": [1000, 1000], "min": -0.9804133772850037, "max": 1.0, "dtype": "float32-le"}}

@@ -9,7 +9,7 @@ EV=/home/hadoop/adsb/outputs/scale-benchmark/spark-events
 mkdir -p "$EV"
 spark-submit --master spark://master:7077 --driver-memory 768m \
     --total-executor-cores 4 --executor-cores 2 --executor-memory 768m \
-    --conf spark.driver.host=master --conf spark.driver.bindAddress=${MASTER_IP:?set MASTER_IP} \
+    --conf spark.driver.host=master --conf spark.driver.bindAddress=192.168.0.226 \
     --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 \
     --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 \
     --conf spark.hadoop.dfs.client.use.datanode.hostname=true \

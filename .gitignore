@@ -14,3 +14,4 @@ viz/public/echarts.min.js
 
 __pycache__/
 *.pyc
+viz/public/echarts.min.js

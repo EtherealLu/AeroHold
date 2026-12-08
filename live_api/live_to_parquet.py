@@ -69,7 +69,6 @@ def main():
     df["squawk"] = None
     cols = ["timestamp", "altitude", "callsign", "groundspeed", "icao24", "latitude", "longitude",
             "origin", "squawk", "track", "vertical_rate", "flight_id"]
-    # Spark 3.5 cannot read nanosecond timestamps; write microseconds.
     df[cols].to_parquet(out, index=False, coerce_timestamps="us", allow_truncated_timestamps=True)
     if len(df):
         report["utc_start"] = str(df.timestamp.min())
