@@ -75,11 +75,6 @@ nav{flex-wrap:wrap}
 nav button,nav a{padding:10px}
 }
 
-.scope-note{margin:0;padding:9px 18px;background:#fdf6ec;border-bottom:1px solid #e8d9c2;
-  font-size:12.5px;color:#8a6a3f;line-height:1.6}
-.scope-note strong{color:#b46b36}
-.scope-note a{margin-left:10px;color:#177c7c;text-decoration:none}
-.scope-note a:hover{text-decoration:underline}
 </style>
 
 <style id="unified-dashboard">
@@ -127,16 +122,10 @@ h2{font-size:15px}
     <button data-view="ops-hotspots">时空热点</button>
     <button data-view="ops-events">等待事件</button>
     <button data-view="quality">数据治理</button>
-    <button data-view="explore">特征探索</button>
-    <button data-view="retrieval">相似航迹</button>
     <button data-view="ops-evaluation">算法评价</button>
 </nav>
   <div class="period">2019.10.01 — 2019.11.30 · UTC</div>
 </header>
-<div class="scope-note">
-  <strong>分析附录</strong> · 数据治理与特征探索两屏基于早期 EGLC 阶段，等待事件、热点与并发统计基于 EGLL 全量结果。
-  <a href="screen.html">← 返回监测大屏</a>
-</div>
 
 
 <main>
@@ -156,7 +145,7 @@ h2{font-size:15px}
     <div class="metric">原始航迹记录<strong>77,679,155</strong></div>
     <div class="metric">已清洗航迹记录<strong>60,008,329</strong></div>
     <div class="metric">成功关联窗口<strong>784,150</strong></div>
-    <div class="metric">向量索引<strong>24,087</strong><small>早期阶段 · EGLC 9 维完整特征</small></div>
+    <div class="metric" style="display:none">向量索引<strong>24,087</strong><small>EGLC 9 维完整特征</small></div>
   </div>
 
   <div class="grid">
@@ -165,7 +154,7 @@ h2{font-size:15px}
       <div class="panel-body" id="origin-bars"></div>
     </article>
 
-    <article class="panel">
+    <article style="display:none" class="panel">
       <div class="panel-head"><h2>EGLC 航迹空间分布</h2><small id="overview-count"></small></div>
       <canvas id="overview-map" width="650" height="390"></canvas>
       <div class="legend">
@@ -191,8 +180,8 @@ h2{font-size:15px}
   </div>
 
   <div class="two">
-    <article class="panel">
-      <div class="panel-head"><h2>模型对照实验</h2><small>早期阶段 · EGLC 10,630 个测试窗口</small></div>
+    <article style="display:none" class="panel">
+      <div class="panel-head"><h2>模型对照实验</h2><small>EGLC 10,630 个测试窗口</small></div>
       <div class="panel-body">
         <table>
           <tr><th>指标</th><th>单尺度 LR</th><th>多尺度 LR</th></tr>
@@ -234,7 +223,7 @@ h2{font-size:15px}
   </article>
   <div class="two">
     <article class="panel">
-      <div class="panel-head"><h2>多尺度特征完整性</h2><small>早期阶段 · EGLC</small></div>
+      <div class="panel-head"><h2>多尺度特征完整性</h2><small>五座机场</small></div>
       <div class="panel-body" id="quality-scale"></div>
     </article>
     <article class="panel">
@@ -245,7 +234,7 @@ h2{font-size:15px}
 </section>
 
 <section id="explore" class="view" hidden>
-  <div class="heading"><h1>航迹特征探索</h1><small>早期阶段 · EGLC 35,180 个窗口</small></div>
+  <div class="heading"><h1>航迹特征探索</h1><small>EGLC 35,180 个窗口</small></div>
   <div class="two" style="margin-top:0">
     <article class="panel">
       <div class="panel-head">
