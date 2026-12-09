@@ -4,18 +4,14 @@
 <meta charset="UTF-8">
 <title>AeroHold · 页面索引</title>
 <style>
-  body{margin:0;padding:52px;font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif;background:#edf1f2;color:#203942}
-  h1{font-size:25px;margin:0 0 4px;font-weight:600}
-  .sub{color:#71858d;margin-bottom:30px;font-size:13.5px}
-  .card{display:block;background:#fff;border:1px solid #cbd7da;border-radius:4px;padding:20px 24px;margin-bottom:14px;
-        text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(32,57,66,.06)}
+  body{margin:0;padding:56px;font:15px/1.75 "Microsoft YaHei",system-ui,sans-serif;background:#edf1f2;color:#203942}
+  h1{font-size:24px;margin:0 0 6px;font-weight:600;letter-spacing:.2px}
+  .sub{color:#71858d;font-size:13.5px;margin-bottom:32px}
+  .card{display:block;background:#fff;border:1px solid #cbd7da;border-radius:4px;padding:20px 24px;
+        margin-bottom:14px;text-decoration:none;color:inherit}
   .card:hover{border-color:#177c7c}
-  .card b{color:#177c7c;font-size:17px;font-weight:600}
-  .card span{display:block;color:#71858d;font-size:13px;margin-top:5px;line-height:1.65}
-  .tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:2px;font-size:11.5px;
-       background:#f3ece2;color:#b46b36;vertical-align:2px}
-  .note{color:#71858d;font-size:12.5px;margin-top:26px;line-height:1.9}
-  code{background:#e4eaec;padding:1px 5px;border-radius:2px;font-size:12px}
+  .card b{color:#177c7c;font-size:16.5px;font-weight:600}
+  .card span{display:block;color:#71858d;font-size:13px;margin-top:6px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -23,18 +19,13 @@
 <div class="sub">基于 Hadoop 与 Spark 的机场空中等待识别与时空分析</div>
 
 <a class="card" href="screen.html">
-  <b>监测大屏<span class="tag">汇报用</span></b>
-  <span>历史回放与实采两种模式，按日期、时段、区域筛选等待事件，联动航迹与高度剖面回放。</span>
+  <b>监测大屏</b>
+  <span>历史回放与实采两种模式；按日期、时段与区域筛选等待事件，联动航迹回放与高度剖面。</span>
 </a>
 
 <a class="card" href="dashboard.html">
-  <b>分析工作台<span class="tag">查阅用</span></b>
-  <span>运行总览、时空热点、等待事件、数据治理、特征探索、相似航迹、算法评价七个视图。</span>
+  <b>分析工作台</b>
+  <span>运行总览、时空热点、等待事件、数据治理、算法评价五个视图。</span>
 </a>
-
-<div class="note">
-  本地预览：<code>python -m http.server 8766</code>，然后访问 <code>http://127.0.0.1:8766/</code>。<br>
-  大屏依赖同目录的 <code>echarts.min.js</code>（第三方库，未随仓库提供，见 README-echarts.txt）。
-</div>
 </body>
 </html>
