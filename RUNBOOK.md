@@ -116,3 +116,34 @@ python3 viz/serve_aerohold.py outputs/full-egll-20261129T153410Z 8766
 3. 选择性检索把检索次数从 32,751 降到 4,291（−86.9%），F1 与全量检索持平；相对随机森林的提升（+0.38 个百分点）经航班 bootstrap 检验区间包含 0，未达统计显著。
 4. 实采数据无人工标签，只做航迹形态核查，不报告准确率；API 约 10 秒一个点，比训练数据稀疏，完整窗口仅 10/813。
 5. 事件级最优模型与窗口级最优模型不同：戴高乐留出机场上，窗口级最好的是多源 + 检索，事件级最好的是普通多源随机森林。
+
+## 十二、实采接口与复现（2026-12 补）
+
+### 页面数据来源
+
+- **历史回放**：outputs/full-egll-20261129T153410Z/egll_events.sqlite，2019-10-01 至 11-30、357,920 个窗口。
+- **今日实采**：iz/public/operations-assets/live_candidates.json，由 live_api/run_live_api.sh process 生成，
+  服务端通过 /api/live 暴露，页面每 60 秒取一次。
+
+### 接口
+
+\begin{verbatim}
+GET /api/live   返回最近一次实采快照，含 updated_at 与 poll_seconds
+\end{verbatim}
+
+### 复现步骤
+
+\begin{verbatim}
+bash live_api/run_live_api.sh collect 30
+bash live_api/run_live_api.sh process
+python3 live_api/export_live_screen.py outputs/live-<RUN> live_api/raw
+python3 viz/serve_aerohold.py outputs/full-egll-20261129T153410Z 8766
+\end{verbatim}
+
+process 提交到 spark://master:7077，需要 master 与 slave01 的 Worker 都在线。
+
+### 仓库内容与不包含的内容
+
+仓库包含：pipeline/（离线分析脚本）、live_api/（采集与在线推理）、iz/（三个页面与资产）、esults/（指标汇总）。
+
+不包含：原始 ADS-B parquet、事件库 sqlite、模型 pkl、HDFS 中间目录。这些体积大且可由 pipeline/ 重新生成。

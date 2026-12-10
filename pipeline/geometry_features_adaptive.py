@@ -243,10 +243,7 @@ def main():
     parser.add_argument("--airport", default=None)
 
     parser.add_argument("--batch", type=int, required=True)
-    parser.add_argument(
-        "--plan", required=True,
-        help="per-flight bucket plan written by adaptive_geometry_egll.py",
-    )
+    parser.add_argument("--plan", required=True, help="per-flight bucket plan written by adaptive_geometry_egll.py")
     args = parser.parse_args()
 
     spark = SparkSession.builder.appName(
@@ -275,10 +272,7 @@ def main():
                 F.col("airport") == args.airport
             )
 
-        widths = spark.read.parquet(args.plan).select(
-            "airport", "trajectory_id", "bucket_s"
-        )
-
+        widths = spark.read.parquet(args.plan).select("airport", "trajectory_id", "bucket_s")
         features = extract(windows, points, widths)
 
         features.write.partitionBy("airport").parquet(
