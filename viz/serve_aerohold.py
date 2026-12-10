@@ -1,6 +1,7 @@
 import sys
 import json
 import math
+import time
 import sqlite3
 from pathlib import Path
 from contextlib import closing
@@ -49,7 +50,6 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
-
         if not url.path.startswith("/api/"):
             return super().do_GET()
 
@@ -64,6 +64,9 @@ class Handler(SimpleHTTPRequestHandler):
                     self.reply(json.loads(
                         (root / "egll_event_summary.json").read_text()
                     ))
+
+                elif url.path == "/api/live":
+                    self.live()
 
                 elif url.path == "/api/events":
                     self.events(con, q)
@@ -90,6 +93,23 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception as e:
             print(type(e).__name__, str(e), flush=True)
             self.reply({"error": "Internal server error"}, 500)
+
+    def live(self):
+        path = public / "operations-assets" / "live_candidates.json"
+
+        if not path.is_file():
+            return self.reply({"error": "no live snapshot"}, 404)
+
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        updated = time.strftime(
+            "%Y-%m-%d %H:%M:%S", time.localtime(path.stat().st_mtime)
+        )
+
+        payload.setdefault("summary", {})
+        payload["source"] = "adsb.lol"
+        payload["updated_at"] = updated
+        payload["poll_seconds"] = 60
+        self.reply(payload)
 
     def events(self, con, q):
         clauses = ["1=1"]

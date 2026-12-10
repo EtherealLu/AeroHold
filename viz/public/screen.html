@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>AeroHold 空中等待监测大屏</title>
+﻿<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>AeroHold 空中等待监测大屏</title>
 <script>window.RLAB={"R01":"东48","R02":"北32","R03":"东南40","R04":"北25","R05":"南16","R06":"东南46","R07":"北22","R08":"南21","R09":"东34","R10":"西北26","R11":"南24","R12":"南26","R13":"南29","R14":"东南28"};</script>
 <script src="echarts.min.js"></script>
 <style>
@@ -133,7 +133,7 @@ async function history(){mode='H';F={};$('sorts').style.display='';$('scope').te
  C.cC.on('click',p=>{const [a,b]=dur[p.dataIndex].interval_min.split('-');F.dur={v:[+a,b==='inf'?1e9:+b],label:dur[p.dataIndex].interval_min+' 分钟'};loadList()});
  C.cD.on('click',p=>{F.region={v:reg[p.dataIndex].region_id,label:reg[p.dataIndex].region_id};loadList()});
  loadList()}
-async function liveMode(){mode='L';F={};stop();$('sorts').style.display='none';live=live||await get('operations-assets/live_candidates.json');const s=live.summary,f=live.funnel;
+async function liveMode(){mode='L';F={};stop();$('sorts').style.display='none';live=await get('/api/live');const s=live.summary,f=live.funnel;
  $('scope').textContent=`adsb.lol API 轮询采集 · ${f.utc_start.slice(0,16)}–${f.utc_end.slice(11,16)} UTC · 批处理推理`;
  
  kpi([[f.api_polls,'API 调用次数'],[f.raw_positions.toLocaleString(),'原始位置报告'],[f.egll_arrival_trajectories,'筛出的 EGLL 进场航迹'],[s.candidate_events,'候选等待事件'],[s.total_candidate_minutes.toFixed(1)+' min','候选等待总时长']]);
@@ -162,4 +162,11 @@ history().catch(err=>{$('scope').textContent='加载失败：'+err.message});
   if(mH) mH.addEventListener('click',function(){ if(p) p.style.display=''; });
 })();
 </script>
-</body></html>
+<script>
+/* liveRefresh: 实采模式每 60 秒向服务端要一次最新快照 */
+(function(){
+  setInterval(function(){
+    try{ if(mode==='L'){ liveMode(); } }catch(e){}
+  }, 60000);
+})();
+</script></body></html>
