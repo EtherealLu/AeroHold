@@ -105,6 +105,10 @@ nav button,nav a{padding:10px}
 .two>.panel{display:flex;flex-direction:column}
 .two>.panel>.panel-body{flex:1 1 auto;min-height:0}
 .panel-body>div[id],.panel-body>div{min-width:0}
+
+/* 特征空间与检索性能并排，散点图保持原比例 */
+#overview-scatter{display:block;width:100%!important;max-width:820px;height:auto!important;
+  margin:6px auto 0;object-fit:contain;background:#fff}
 </style>
 
 <style id="unified-dashboard">
@@ -830,6 +834,19 @@ boot().then(restoreView).catch(failure);
   }
   [150,500,1000,1800,2800,4000].forEach(function(t){setTimeout(fit,t)});
   window.addEventListener('resize',function(){setTimeout(fit,120)});
+})();
+</script>
+
+<script>
+/* 把“向量检索性能”并入“高维特征空间”所在行 */
+(function(){
+  var ps=[].slice.call(document.querySelectorAll('.panel'));
+  var a=ps.filter(function(p){return /高维特征空间/.test(p.textContent)})[0];
+  var b=ps.filter(function(p){return /向量检索性能/.test(p.textContent)})[0];
+  if(a&&b&&a.parentNode!==b.parentNode){
+    a.parentNode.appendChild(b);
+    b.style.flex='1 1 44%';
+  }
 })();
 </script>
 </body>
