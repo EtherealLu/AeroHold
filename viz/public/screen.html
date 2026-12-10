@@ -23,6 +23,12 @@ tr.ev{cursor:pointer}tr.ev:hover{background:#f2f6f6}tr.ev.sel{background:#dcebea
 .ctl{display:flex;align-items:center;gap:10px}.ctl button{background:var(--acc);border:0;color:#fff;padding:4px 12px;cursor:pointer;font-weight:bold}.ctl input{flex:1}
 #detail{color:var(--mut);font-size:12.5px;margin-top:4px}#detail b{color:var(--txt);margin-right:12px}
 .sortb{background:none;border:1px solid var(--line);color:var(--mut);font-size:12px;cursor:pointer;margin-left:4px}.sortb.on{color:var(--cy);border-color:var(--cy)}
+
+/* unified spacing & type */
+.p{padding-bottom:2px}
+.p h3{font-size:13px;letter-spacing:.2px}
+.c{min-height:0}
+@media (min-width:1200px){ .p{margin-bottom:10px} }
 </style></head><body><div id="app">
 <header><h1>Aero<em>Hold</em> · 机场空中等待监测</h1><span class="sub" id="scope"></span><span class="sp"></span>
 <div class="mode"><button id="mH" class="on">历史回放 EGLL</button><button id="mL">API 采集（今日）</button></div></header>
@@ -124,4 +130,44 @@ function openLive(i){const e=live.events[i];document.querySelectorAll('tr.ev').f
 $('mH').onclick=()=>{$('mH').classList.add('on');$('mL').classList.remove('on');history()};
 $('mL').onclick=()=>{$('mL').classList.add('on');$('mH').classList.remove('on');liveMode().catch(err=>alert('实时数据未导出：'+err.message))};
 history().catch(err=>{$('scope').textContent='加载失败：'+err.message});
-</script></body></html>
+</script><a href="dashboard.html" style="position:fixed;right:18px;bottom:18px;z-index:9999;background:#177c7c;color:#fff;padding:9px 15px;border-radius:3px;text-decoration:none;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.18)">分析工作台 →</a>
+
+<div id="xb-overlay" style="display:none;position:fixed;inset:0;background:rgba(16,32,40,.55);z-index:10000">
+  <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:720px;background:#fff;
+              border-radius:5px;padding:22px 26px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <b style="font-size:16px;color:#173541">跨机场留出评价 · 窗口 F1</b>
+      <a id="xb-close" style="cursor:pointer;color:#71858d;font-size:20px;line-height:1">×</a>
+    </div>
+    <div style="font-size:12px;color:#71858d;margin-bottom:16px">
+      用 EGLL、EGLC、EIDW 三座机场加权训练，LFPG 全程不参与训练与调参，仅作测试
+    </div>
+    <div id="xb-bars"></div>
+    <div style="font-size:11.5px;color:#8a9599;margin-top:14px;line-height:1.7">
+      三座机场联合训练 <b style="color:#173541">71.61%</b>，加检索复核 <b style="color:#b46b36">72.83%</b>；
+      相对只用 EGLL 训练的 68.49% 提升 4.3 个百分点。同机场 EGLL 测试集为 85.3%。
+    </div>
+  </div>
+</div>
+<a id="xb-open" style="position:fixed;left:18px;bottom:18px;z-index:9999;cursor:pointer;background:#173541;color:#fff;
+   padding:9px 15px;border-radius:3px;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.18)">跨机场留出评价</a>
+<script>
+(function(){
+  var data=[["仅 EGLL 训练",68.49,"#9ab3ba"],["三机场联合训练",71.61,"#177c7c"],["联合训练 + 检索复核",72.83,"#b46b36"]];
+  var host=document.getElementById("xb-bars");
+  var max=75;
+  host.innerHTML=data.map(function(d){
+    var w=(d[1]/max*100).toFixed(1);
+    return '<div style="display:flex;align-items:center;margin:10px 0;font-size:12.5px;color:#203942">'
+      +'<span style="width:170px;flex:none">'+d[0]+'</span>'
+      +'<span style="flex:1;height:18px;background:#eef2f3;position:relative;border-radius:2px">'
+      +'<i style="position:absolute;left:0;top:0;height:100%;width:'+w+'%;background:'+d[2]+';border-radius:2px"></i></span>'
+      +'<b style="width:56px;text-align:right;color:#173541">'+d[1].toFixed(2)+'%</b></div>';
+  }).join("");
+  var ov=document.getElementById("xb-overlay");
+  document.getElementById("xb-open").onclick=function(){ov.style.display="block"};
+  document.getElementById("xb-close").onclick=function(){ov.style.display="none"};
+  ov.onclick=function(e){if(e.target===ov)ov.style.display="none"};
+})();
+</script>
+</body></html>

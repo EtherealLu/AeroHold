@@ -74,7 +74,12 @@ header{height:auto;flex-wrap:wrap;padding:10px}
 nav{flex-wrap:wrap}
 nav button,nav a{padding:10px}
 }
-
+.toplink{margin-left:18px;font-size:12.5px;color:#177c7c;text-decoration:none;padding:4px 10px;border:1px solid #cbd7da;border-radius:3px}.toplink:hover{border-color:#177c7c}
+/* unified spacing & type */
+.p{padding-bottom:2px}
+.p h3{font-size:13px;letter-spacing:.2px}
+.c{min-height:0}
+@media (min-width:1200px){ .p{margin-bottom:10px} }
 </style>
 
 <style id="unified-dashboard">
@@ -117,6 +122,7 @@ h2{font-size:15px}
 <body>
 <header>
   <div class="brand">Aero<span>Hold</span></div>
+  <a class="toplink" href="screen.html">← 监测大屏</a>
   <nav>
     <button data-view="ops-overview" class="active">运行总览</button>
     <button data-view="ops-hotspots">时空热点</button>
@@ -126,7 +132,6 @@ h2{font-size:15px}
 </nav>
   <div class="period">2019.10.01 — 2019.11.30 · UTC</div>
 </header>
-
 
 <main>
 <div id="error" hidden></div>
@@ -145,7 +150,7 @@ h2{font-size:15px}
     <div class="metric">原始航迹记录<strong>77,679,155</strong></div>
     <div class="metric">已清洗航迹记录<strong>60,008,329</strong></div>
     <div class="metric">成功关联窗口<strong>784,150</strong></div>
-    <div class="metric" style="display:none">向量索引<strong>24,087</strong><small>EGLC 9 维完整特征</small></div>
+    <div class="metric" style="display:none">向量索引<strong>24,087</strong><small>EGLC · 9 维完整特征</small></div>
   </div>
 
   <div class="grid">
@@ -181,7 +186,7 @@ h2{font-size:15px}
 
   <div class="two">
     <article style="display:none" class="panel">
-      <div class="panel-head"><h2>模型对照实验</h2><small>EGLC 10,630 个测试窗口</small></div>
+      <div class="panel-head"><h2>模型对照实验</h2><small>EGLC · 10,630 个测试窗口</small></div>
       <div class="panel-body">
         <table>
           <tr><th>指标</th><th>单尺度 LR</th><th>多尺度 LR</th></tr>
@@ -223,7 +228,7 @@ h2{font-size:15px}
   </article>
   <div class="two">
     <article class="panel">
-      <div class="panel-head"><h2>多尺度特征完整性</h2><small>EGLC</small></div>
+      <div class="panel-head"><h2>多尺度特征完整性</h2><small>EGLC 单机场样本</small></div>
       <div class="panel-body" id="quality-scale"></div>
     </article>
     <article class="panel">
@@ -234,7 +239,7 @@ h2{font-size:15px}
 </section>
 
 <section id="explore" class="view" hidden>
-  <div class="heading"><h1>航迹特征探索</h1><small>EGLC 35,180 个窗口</small></div>
+  <div class="heading"><h1>航迹特征探索</h1><small>EGLC · 35,180 个窗口</small></div>
   <div class="two" style="margin-top:0">
     <article class="panel">
       <div class="panel-head">
