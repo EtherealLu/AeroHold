@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>AeroHold 空中等待监测大屏</title>
+<script>window.RLAB={"R01":"东48","R02":"北32","R03":"东南40","R04":"北25","R05":"南16","R06":"东南46","R07":"北22","R08":"南21","R09":"东34","R10":"西北26","R11":"南24","R12":"南26","R13":"南29","R14":"东南28"};</script>
 <script src="echarts.min.js"></script>
 <style>
 :root{--bg:#edf1f2;--panel:#fff;--line:#d5dfe1;--txt:#203942;--mut:#71858d;--acc:#b46b36;--cy:#177c7c}
@@ -46,16 +47,16 @@ tr.ev{cursor:pointer}tr.ev:hover{background:#f2f6f6}tr.ev.sel{background:#dcebea
  <div class="p"><h3 id="t2"></h3><div class="c" id="cB"></div></div>
  <div class="p"><h3 id="t3"></h3><div class="c" id="cC"></div></div>
 
-      <div class="p">
+      <div class="p" id="xbPanel">
         <h3>留出机场评价</h3>
         <div class="c" style="padding:6px 2px 2px">
           <div class="xbrow"><span class="xbl">仅 EGLL 训练</span>
-            <span class="xbt"><i style="width:91.3%;background:#9ab3ba"></i></span><b class="xbv">68.49</b></div>
+            <span class="xbt"><i style="width:34.9%;background:#9ab3ba"></i></span><b class="xbv">68.49</b></div>
           <div class="xbrow"><span class="xbl">三机场联合训练</span>
-            <span class="xbt"><i style="width:95.5%;background:#177c7c"></i></span><b class="xbv">71.61</b></div>
+            <span class="xbt"><i style="width:66.1%;background:#177c7c"></i></span><b class="xbv">71.61</b></div>
           <div class="xbrow"><span class="xbl">联合训练 + 检索</span>
-            <span class="xbt"><i style="width:97.1%;background:#b46b36"></i></span><b class="xbv">72.83</b></div>
-          <div class="xbn">LFPG 全程未参与训练与调参 · 同机场 EGLL 为 85.33</div>
+            <span class="xbt"><i style="width:78.3%;background:#b46b36"></i></span><b class="xbv">72.83</b></div>
+          <div class="xbn">刻度 65–75 · LFPG 未参与训练与调参 · 同机场 EGLL 85.33</div>
         </div>
       </div>
 </div>
@@ -125,7 +126,7 @@ async function history(){mode='H';F={};$('sorts').style.display='';$('scope').te
  bar('cA',day.map(d=>d.period.slice(5)),day.map(d=>+d.waiting_aircraft_hours.toFixed(1)),'h',{rot:45});
  bar('cB',hour.map(h=>h.period+'时'),hour.map(h=>+h.waiting_aircraft_hours.toFixed(1)),'h',{extra:[{type:'line',name:'峰值并发',yAxisIndex:0,data:hour.map(h=>h.peak_concurrent*10),showSymbol:false,lineStyle:{color:'#b46b36',type:'dashed'},tooltip:{valueFormatter:v=>v/10+' 架'}}]});
  bar('cC',dur.map(d=>d.interval_min.replace('-inf','+')+'′'),dur.map(d=>d.events),'事件',{all:1});
- bar('cD',reg.map(r=>r.region_id),reg.map(r=>+(r.seconds/3600).toFixed(1)),'h',{color:'#587e95'});
+ bar('cD',reg.map(r=>window.RLAB[r.region_id]||r.region_id),reg.map(r=>+(r.seconds/3600).toFixed(1)),'h',{color:'#587e95'});
  ['cA','cB','cC','cD'].forEach(c=>C[c].off('click'));
  C.cA.on('click',p=>{const d=day[p.dataIndex];F.day={v:Date.parse(d.period+'T00:00:00Z')/1000,label:d.period};delete F.hour;loadList()});
  C.cB.on('click',p=>{if(!F.day)return alert('请先在“每日空中等待”里选一天');F.hour={v:p.dataIndex,label:p.dataIndex+':00'};loadList()});
@@ -152,4 +153,13 @@ $('mL').onclick=()=>{$('mL').classList.add('on');$('mH').classList.remove('on');
 history().catch(err=>{$('scope').textContent='加载失败：'+err.message});
 </script><a href="dashboard.html" style="position:fixed;right:18px;bottom:18px;z-index:9999;background:#177c7c;color:#fff;padding:9px 15px;border-radius:3px;text-decoration:none;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.18)">分析工作台 →</a>
 
+
+<script>
+(function(){
+  var p=document.getElementById('xbPanel');
+  var mL=document.getElementById('mL'), mH=document.getElementById('mH');
+  if(mL) mL.addEventListener('click',function(){ if(p) p.style.display='none'; });
+  if(mH) mH.addEventListener('click',function(){ if(p) p.style.display=''; });
+})();
+</script>
 </body></html>
