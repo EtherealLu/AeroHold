@@ -19,7 +19,7 @@ nav{display:flex;align-items:stretch;height:100%;gap:4px}
 nav button,nav a{border:0;background:none;color:#c5d9df;padding:0 16px;display:flex;align-items:center;font:inherit;text-decoration:none;cursor:pointer}
 nav button.active{color:white;border-bottom:3px solid #88ccc5;background:#254a53}
 .period{margin-left:auto;font-size:12px;color:#b9ccd2;white-space:nowrap}
-main{max-width:1920px;margin:auto;padding:18px}
+main{max-width:1920px;margin:auto;padding:22px}
 .view[hidden]{display:none!important}
 .heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 h1{font-size:23px;margin:0;font-weight:600}
@@ -30,6 +30,12 @@ small,.muted{color:var(--muted)}
 .metric:last-child{border:0}
 .metric strong{display:block;font-size:30px;font-weight:600;letter-spacing:-1px;margin:6px 0;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:12px}
+.grid>.panel{grid-column:span 6}
+.grid>.panel:nth-child(odd):last-child{grid-column:span 12}
+.grid>.panel:has(#map),.grid>.panel:has(.leaflet-container),.grid>.panel:has(#flow),.grid>.panel:has(canvas#flow){grid-column:1/-1}
+.panel{display:flex;flex-direction:column}
+.panel-head{min-height:46px}
+.panel-body{flex:1}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .panel{background:white;border:1px solid var(--line);min-width:0}
 .panel-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--line);gap:8px}
@@ -61,8 +67,8 @@ tr.selectable:hover,tr.selected{background:#e7f2ef}
 footer{font-size:11px;color:var(--muted);padding:14px 2px}
 #error{padding:15px;color:#a34632;background:#fff;border:1px solid #dcae9f;margin-bottom:12px}
 @media(max-width:1100px){
-.grid{grid-template-columns:1fr 1.5fr}
-.grid>.panel:last-child{grid-column:1/-1}
+
+
 header{gap:10px;padding:0 12px}
 nav button,nav a{padding:0 9px}
 .period{display:none}
@@ -80,6 +86,25 @@ nav button,nav a{padding:10px}
 .p h3{font-size:13px;letter-spacing:.2px}
 .c{min-height:0}
 @media (min-width:1200px){ .p{margin-bottom:10px} }
+
+
+/* chart fill + panel equal height */
+.two, .grid { align-items: stretch; }
+.two > .panel, .grid > .panel { height: auto; }
+.panel-body { display: flex; flex-direction: column; justify-content: flex-start; }
+.panel-body > canvas, .panel-body canvas {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: fill !important;
+  flex: 1 1 auto;
+}
+.grid canvas, .two canvas { height: clamp(260px, 38vh, 420px) !important; object-fit: fill !important; }
+
+/* 行内面板等高：地图与右侧两图bottom对齐 */
+.two{align-items:stretch}
+.two>.panel{display:flex;flex-direction:column}
+.two>.panel>.panel-body{flex:1 1 auto;min-height:0}
+.panel-body>div[id],.panel-body>div{min-width:0}
 </style>
 
 <style id="unified-dashboard">
@@ -770,6 +795,42 @@ document.querySelectorAll("nav button").forEach(b=>{
 });
 window.addEventListener("hashchange",restoreView);
 boot().then(restoreView).catch(failure);
+</script>
+
+
+<script>
+/* 图表随容器伸展 + 隐藏无数据的“计算优化”页签 */
+(function(){
+  function stretch(){
+    document.querySelectorAll('.panel-body canvas').forEach(function(c){
+      var w=c.parentElement.clientWidth||0;
+      if(w>0 && Math.abs(c.clientWidth-w)>4){ c.style.width=w+'px'; }
+    });
+    window.dispatchEvent(new Event('resize'));
+  }
+  var tries=[200,600,1200,2200,3200];
+  tries.forEach(function(t){setTimeout(stretch,t)});
+  window.addEventListener('resize',function(){setTimeout(stretch,120)});
+})();
+</script>
+
+<script>
+/* echarts 按容器实际宽度重绘 */
+(function(){
+  function fit(){
+    if(typeof echarts==='undefined') return;
+    document.querySelectorAll('.panel-body').forEach(function(box){
+      var w=box.clientWidth-0;
+      if(!w) return;
+      [].forEach.call(box.children,function(el){
+        var inst=echarts.getInstanceByDom(el);
+        if(inst){ try{ inst.resize({width:w}); }catch(e){} }
+      });
+    });
+  }
+  [150,500,1000,1800,2800,4000].forEach(function(t){setTimeout(fit,t)});
+  window.addEventListener('resize',function(){setTimeout(fit,120)});
+})();
 </script>
 </body>
 </html>
