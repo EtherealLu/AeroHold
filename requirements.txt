@@ -1,0 +1,33 @@
+# Python 依赖
+
+分两个环境使用，具体路径见 `RUNBOOK.md` 第一节。
+
+## 分析流水线（Spark 侧）
+
+```
+pyspark==3.5.9
+numpy>=1.24,<2
+pandas>=2.0
+pyarrow>=15
+scikit-learn>=1.3
+matplotlib>=3.7
+umap-learn>=0.5
+setuptools>=65
+```
+
+说明：`pyspark.ml` 在部分发行版里依赖 `distutils`，Python 3.12 已移除该模块，需保证 `setuptools` 已安装。
+
+## 可视化与数据转换
+
+```
+pandas>=2.0
+pyarrow>=15
+pymilvus>=2.4
+```
+
+页面本身没有 Python 依赖，由 `viz/serve_aerohold.py`（标准库 `http.server` + `sqlite3`）直接提供。
+前端第三方库 `echarts.min.js` 未入库，见 `viz/public/README-echarts.txt`。
+
+## 集群侧
+
+Hadoop 3.4.3、Spark 3.5.9（Standalone）、Java 11。版本与配置见 `RUNBOOK.md`。
