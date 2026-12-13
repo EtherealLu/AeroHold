@@ -1,7 +1,9 @@
-﻿data/*
+﻿data/
 !data/README.md
+!data/SHA256SUMS
+!data/hp_labels.parquet
+!data/sample_egll_200k.parquet
 raw/
-*.parquet
 *.npz
 *.db
 *.sqlite
@@ -10,9 +12,6 @@ raw/
 *.pem
 *.key
 .env*
-__pycache__/
-viz/public/echarts.min.js
-
 __pycache__/
 *.pyc
 viz/public/echarts.min.js

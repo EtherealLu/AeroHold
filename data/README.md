@@ -1,51 +1,90 @@
 # 数据集说明
 
-本仓库不包含原始航迹数据，原因是第三方许可与体积。下表列出数据来源、许可和获取方式；
-复现时按 `RUNBOOK.md` 第二节准备，字段与目录布局在下面给出。
+本仓库只放与任务定义直接相关的小文件，原始航迹因体积与第三方许可放在网盘。
+下表是全部数据文件的实测大小，完整清单与校验值见 `SHA256SUMS`。
 
-## 一、三类数据
+## 一、文件清单
 
-| 数据 | 内容 | 来源 | 许可 |
+| 文件 | 大小 | 是否入库 | 说明 |
 |---|---|---|---|
-| 五机场进场航迹 | 2019-10-01 至 2019-11-30，EGLL / EGLC / EIDW / LFPG / EHAM | 4TU.ResearchData，DOI [10.4121/20411868](https://doi.org/10.4121/20411868) | CC BY-NC-SA 3.0 |
-| 6 分钟窗口标签 | 逐窗口的人工盘旋标注 | [xoolive/holding_patterns](https://github.com/xoolive/holding_patterns)，Olive 等，JOAS 2025，DOI [10.59490/joas.2024.7943](https://doi.org/10.59490/joas.2024.7943) | 以原仓库为准 |
-| 实采航迹 | 2026-12-06 与 2026-12-10 两次采集 | [adsb.lol](https://www.adsb.lol/docs/open-data/api/) 公开 REST 接口 | ODbL 1.0 |
+| `EGLL.parquet` | 427 MB | ✗ 网盘 | 希思罗进场航迹，2019-10 至 2019-11 |
+| `LFPG.parquet` | 441 MB | ✗ 网盘 | 戴高乐 |
+| `EHAM.parquet` | 397 MB | ✗ 网盘 | 阿姆斯特丹（无标签） |
+| `EIDW.parquet` | 385 MB | ✗ 网盘 | 都柏林 |
+| `EGLC.parquet` | 125 MB | ✗ 网盘 | 伦敦城 |
+| `hp_labels.parquet` | 17 MB | ✓ 入库 | 逐窗口盘旋标签，任务定义的核心 |
+| `sample_egll_200k.parquet` | 4.1 MB | ✓ 入库 | EGLL 前 20 万行，用于跑通流程 |
+| `SHA256SUMS` | 544 B | ✓ 入库 | 全量文件的 sha256 与字节数 |
 
-原始航迹为 Parquet，按机场与月份分目录；标签为逐窗口的 CSV。两者的关联方式是
-“呼号 + 时间范围”，关联代码见 `pipeline/prepare_adsb.py`，核对脚本见 `scripts/check_adsb_labels.py`。
+合计约 1.79 GB，其中入库部分约 21 MB。
 
-## 二、为什么仓库里没有原始数据
+## 二、为什么大文件不入库
 
-1. 4TU 的数据集许可为 CC BY-NC-SA 3.0，转发需保持同一许可并署名，直接放进代码仓库不合适。
-2. 全量航迹点 77,679,155 条，Parquet 体积远大于代码本身。
-3. adsb.lol 的实采数据受 ODbL 约束，仓库只保留采集脚本，不保存快照。
+GitHub 对单个文件有 100 MB 的硬限制，上表前五个文件全部超限；仓库总量也会被推到无法克隆的程度。
+因此采用“标签与小样本入库、全量数据随网盘分发”的方式，两边用 `SHA256SUMS` 对齐。
 
-仓库提供的是**可复现的计算过程**与**已产出的结果**：
+## 三、数据来源与许可
 
-- 计算过程：`pipeline/`、`live_api/`、`scripts/`
-- 产出结果：`results/` 下的指标 CSV 与 JSON（含最终指标、检索网格、阈值、分桶耗时、跨机场矩阵、bootstrap 结果）
+| 数据 | 来源 | 许可 |
+|---|---|---|
+| 五机场进场航迹 | 4TU.ResearchData，DOI [10.4121/20411868](https://doi.org/10.4121/20411868) | CC BY-NC-SA 3.0 |
+| 逐窗口标签 | [xoolive/holding_patterns](https://github.com/xoolive/holding_patterns)，Olive 等，JOAS 2025，DOI [10.59490/joas.2024.7943](https://doi.org/10.59490/joas.2024.7943) | 以原仓库为准 |
+| 实采航迹 | [adsb.lol](https://www.adsb.lol/docs/open-data/api/) 公开 REST 接口 | ODbL 1.0 |
 
-## 三、复现时的目录约定
+## 四、字段
+
+`sample_egll_200k.parquet` 共 13 列，列名与含义：
+
+| 列 | 含义 |
+|---|---|
+| `flight` | 呼号，同一航班的标识 |
+| `timestamp` | 位置时间（UTC） |
+| `latitude` / `longitude` | 纬度 / 经度 |
+| `baro_altitude` | 气压高度（英尺） |
+| `ground_speed` | 地速（节） |
+| `track` | 航向角（度） |
+| `vertical_rate` | 垂直速率（英尺/分） |
+| `on_ground` | 是否在地面 |
+| `origin` | 起降机场（缺值率见工作台数据治理视图） |
+| 其余三列 | 接收时间、数据源标记与内部序号 |
+
+`hp_labels.parquet` 的列为窗口标识、起止时间、是否盘旋，与航迹按“呼号 + 时间范围”关联。
+
+## 五、复现时的目录约定
 
 ```
 <DATA_ROOT>/
-├── egll/2019-10/*.parquet          # 希思罗航迹
-├── eglc/2019-10/*.parquet
-├── eidw/2019-10/*.parquet
-├── lfpg/2019-10/*.parquet
-├── eham/2019-10/*.parquet
-└── labels/holding_windows.csv      # 窗口标签
+├── EGLL.parquet
+├── EGLC.parquet
+├── EIDW.parquet
+├── LFPG.parquet
+├── EHAM.parquet
+└── hp_labels.parquet
 ```
 
-把 `<DATA_ROOT>` 填进 `RUNBOOK.md` 第二节的命令行参数即可，脚本中的 HDFS 路径需要替换为你自己的运行目录。
+把 `<DATA_ROOT>` 填进 `RUNBOOK.md` 第二节的命令行参数；脚本里的 HDFS 路径需换成自己的运行目录。
 
-## 四、实采数据
-
-不需要预先准备，直接调用公开接口：
+只用仓库内文件验证流程：
 
 ```bash
-bash live_api/run_live_api.sh collect 30    # 每 5 秒轮询一次，采集 30 分钟
-bash live_api/run_live_api.sh process       # 转换 -> HDFS -> Spark 清洗 -> 冻结模型推理
+python pipeline/prepare_adsb.py --input data/sample_egll_200k.parquet --labels data/hp_labels.parquet ...
 ```
 
-采到的原始 JSONL 保存在 `live_api/raw/`，不进入版本库（`.gitignore` 已排除）。
+## 六、校验网盘那份是否完整
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+六行全部 OK 说明网盘解压出来的文件与产生本仓库结果时用的是同一版数据。
+
+## 七、实采数据
+
+不需要预先准备，直接调接口：
+
+```bash
+bash live_api/run_live_api.sh collect 30
+bash live_api/run_live_api.sh process
+```
+
+采到的 JSONL 存在 `live_api/raw/`，已被 `.gitignore` 排除。
