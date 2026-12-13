@@ -3,6 +3,9 @@
 本仓库只放与任务定义直接相关的小文件，原始航迹因体积与第三方许可放在网盘。
 下表是全部数据文件的实测大小，完整清单与校验值见 `SHA256SUMS`。
 
+全量数据另在 [Release v1.0-data](https://github.com/EtherealLu/AeroHold/releases/tag/v1.0-data) 提供附件下载，
+与网盘那份是同一批文件，下载后同样用 `sha256sum -c SHA256SUMS` 校验。
+
 ## 一、文件清单
 
 | 文件 | 大小 | 是否入库 | 说明 |
