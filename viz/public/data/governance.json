@@ -1,0 +1,99 @@
+{
+  "run_id": "eglc-dual-20261127T124501Z",
+  "scope": "EGLC",
+  "point_quality": [
+    {
+      "airport": "EGLC",
+      "raw_points": 6014722,
+      "valid_points_before_dedup": 6014722,
+      "clean_points": 6014722,
+      "utc_days": 61
+    }
+  ],
+  "label_quality": [
+    {
+      "airport": "EGLC",
+      "raw_label_windows": 35180,
+      "valid_label_windows": 35180
+    }
+  ],
+  "alignment_quality": [
+    {
+      "airport": "EGLC",
+      "label_flights": 4364,
+      "direct_id_hits": 346,
+      "matched_flights": 4364,
+      "matched_without_tolerance": 4363,
+      "unmatched_flights": 0,
+      "ambiguous_flights": 0,
+      "reused_trajectory_flights": 0,
+      "positive_flights": 17,
+      "matched_positive_flights": 17,
+      "label_windows": 35180,
+      "matched_windows": 35180,
+      "positive_windows": 75,
+      "matched_positive_windows": 75,
+      "tolerance_seconds": 120
+    }
+  ],
+  "metrics": [
+    {
+      "airport": "EGLC",
+      "windows": 35180,
+      "flights": 4364,
+      "positive_windows": 75,
+      "positive_flights": 17,
+      "insufficient_windows": 0,
+      "insufficient_positive_windows": 0,
+      "tp": 65,
+      "fp": 388,
+      "fn": 10,
+      "tn": 34717,
+      "intersection_seconds": 12046,
+      "union_seconds": 96982,
+      "precision": 0.1434878587196468,
+      "recall": 0.8666666666666667,
+      "f1": 0.24621212121212122,
+      "temporal_micro_iou": 0.12420861603184095,
+      "sample_seconds": 5,
+      "max_gap_seconds": 15,
+      "min_coverage": 0.8,
+      "min_turn_deg": 240,
+      "min_direction_consistency": 0.75
+    }
+  ],
+  "prepare": {
+    "job": "prepare",
+    "application_id": "app-20261127204510-0005",
+    "executors": {
+      "1": "slave01",
+      "0": "master"
+    },
+    "successful_tasks_by_host": {
+      "master": 625,
+      "slave01": 647
+    },
+    "input_bytes_by_host": {
+      "master": 36612070,
+      "slave01": 285066482
+    },
+    "stages_with_successful_executor_tasks": 40
+  },
+  "rule": {
+    "job": "rule",
+    "application_id": "app-20261127211334-0006",
+    "executors": {
+      "1": "slave01",
+      "0": "master"
+    },
+    "successful_tasks_by_host": {
+      "master": 11,
+      "slave01": 53
+    },
+    "input_bytes_by_host": {
+      "master": 28791470,
+      "slave01": 46651277
+    },
+    "stages_with_successful_executor_tasks": 23
+  }
+}

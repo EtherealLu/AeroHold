@@ -1,0 +1,486 @@
+{
+  "airport": "EGLC",
+  "total_windows": 35180,
+  "total_flights": 4364,
+  "confusion": {
+    "TN": 34717,
+    "FP": 388,
+    "TP": 65,
+    "FN": 10
+  },
+  "exported_flights": 47,
+  "sample_seconds": 5,
+  "flights": [
+    {
+      "id": "CFE19F_545",
+      "airport": "EGLC",
+      "point_count": 339,
+      "categories": {
+        "TN": 8,
+        "FN": 1,
+        "TP": 2
+      },
+      "file": "flight_000.json"
+    },
+    {
+      "id": "CFE1HC_2156",
+      "airport": "EGLC",
+      "point_count": 435,
+      "categories": {
+        "TN": 6,
+        "FP": 3,
+        "TP": 6
+      },
+      "file": "flight_001.json"
+    },
+    {
+      "id": "CFE2213_1434",
+      "airport": "EGLC",
+      "point_count": 1002,
+      "categories": {
+        "TN": 10,
+        "FP": 9,
+        "FN": 1,
+        "TP": 7
+      },
+      "file": "flight_002.json"
+    },
+    {
+      "id": "CFE3280_687",
+      "airport": "EGLC",
+      "point_count": 311,
+      "categories": {
+        "TN": 6,
+        "FN": 1,
+        "TP": 2
+      },
+      "file": "flight_003.json"
+    },
+    {
+      "id": "CFE4450_1317",
+      "airport": "EGLC",
+      "point_count": 434,
+      "categories": {
+        "TN": 8,
+        "TP": 7
+      },
+      "file": "flight_004.json"
+    },
+    {
+      "id": "CFE4450_1320",
+      "airport": "EGLC",
+      "point_count": 338,
+      "categories": {
+        "TN": 7,
+        "FN": 1,
+        "TP": 2
+      },
+      "file": "flight_005.json"
+    },
+    {
+      "id": "CFE4450_1321",
+      "airport": "EGLC",
+      "point_count": 464,
+      "categories": {
+        "TN": 11,
+        "TP": 2
+      },
+      "file": "flight_006.json"
+    },
+    {
+      "id": "CFE4450_1845",
+      "airport": "EGLC",
+      "point_count": 300,
+      "categories": {
+        "TN": 6,
+        "FN": 1,
+        "TP": 2
+      },
+      "file": "flight_007.json"
+    },
+    {
+      "id": "CFE6GK_2257",
+      "airport": "EGLC",
+      "point_count": 289,
+      "categories": {
+        "TN": 5,
+        "TP": 2,
+        "FN": 1
+      },
+      "file": "flight_008.json"
+    },
+    {
+      "id": "CFE6Z_2406",
+      "airport": "EGLC",
+      "point_count": 428,
+      "categories": {
+        "TN": 11,
+        "FN": 1,
+        "TP": 3
+      },
+      "file": "flight_009.json"
+    },
+    {
+      "id": "CFE6Z_934",
+      "airport": "EGLC",
+      "point_count": 488,
+      "categories": {
+        "TN": 14,
+        "TP": 3
+      },
+      "file": "flight_010.json"
+    },
+    {
+      "id": "CFE74F_1543",
+      "airport": "EGLC",
+      "point_count": 516,
+      "categories": {
+        "TN": 6,
+        "TP": 12
+      },
+      "file": "flight_011.json"
+    },
+    {
+      "id": "DLH9WL_095",
+      "airport": "EGLC",
+      "point_count": 477,
+      "categories": {
+        "TN": 9,
+        "FN": 1,
+        "TP": 4,
+        "FP": 2
+      },
+      "file": "flight_012.json"
+    },
+    {
+      "id": "LOT2203_2789",
+      "airport": "EGLC",
+      "point_count": 330,
+      "categories": {
+        "TN": 7,
+        "FN": 1,
+        "TP": 2
+      },
+      "file": "flight_013.json"
+    },
+    {
+      "id": "LOT271_2938",
+      "airport": "EGLC",
+      "point_count": 501,
+      "categories": {
+        "TN": 9,
+        "FP": 5,
+        "TP": 2,
+        "FN": 1
+      },
+      "file": "flight_014.json"
+    },
+    {
+      "id": "SWR45C_3513",
+      "airport": "EGLC",
+      "point_count": 371,
+      "categories": {
+        "TN": 8,
+        "TP": 2,
+        "FP": 1
+      },
+      "file": "flight_015.json"
+    },
+    {
+      "id": "SWR45U_3641",
+      "airport": "EGLC",
+      "point_count": 450,
+      "categories": {
+        "TN": 5,
+        "TP": 5,
+        "FP": 5
+      },
+      "file": "flight_016.json"
+    },
+    {
+      "id": "AZA216_4152",
+      "airport": "EGLC",
+      "point_count": 290,
+      "categories": {
+        "TN": 7,
+        "FP": 2
+      },
+      "file": "flight_017.json"
+    },
+    {
+      "id": "AZA216_4218",
+      "airport": "EGLC",
+      "point_count": 324,
+      "categories": {
+        "FP": 1,
+        "TN": 9
+      },
+      "file": "flight_018.json"
+    },
+    {
+      "id": "AZA218_3979",
+      "airport": "EGLC",
+      "point_count": 343,
+      "categories": {
+        "FP": 1,
+        "TN": 9
+      },
+      "file": "flight_019.json"
+    },
+    {
+      "id": "AZA218_4090",
+      "airport": "EGLC",
+      "point_count": 355,
+      "categories": {
+        "FP": 1,
+        "TN": 10
+      },
+      "file": "flight_020.json"
+    },
+    {
+      "id": "AZA218_4094",
+      "airport": "EGLC",
+      "point_count": 440,
+      "categories": {
+        "FP": 2,
+        "TN": 10
+      },
+      "file": "flight_021.json"
+    },
+    {
+      "id": "AZA218_4166",
+      "airport": "EGLC",
+      "point_count": 383,
+      "categories": {
+        "FP": 3,
+        "TN": 9
+      },
+      "file": "flight_022.json"
+    },
+    {
+      "id": "AZA220_4035",
+      "airport": "EGLC",
+      "point_count": 339,
+      "categories": {
+        "FP": 1,
+        "TN": 9
+      },
+      "file": "flight_023.json"
+    },
+    {
+      "id": "AZA220_4097",
+      "airport": "EGLC",
+      "point_count": 427,
+      "categories": {
+        "FP": 3,
+        "TN": 11
+      },
+      "file": "flight_024.json"
+    },
+    {
+      "id": "AZA220_4100",
+      "airport": "EGLC",
+      "point_count": 567,
+      "categories": {
+        "FP": 9,
+        "TN": 10
+      },
+      "file": "flight_025.json"
+    },
+    {
+      "id": "AZA220_4112",
+      "airport": "EGLC",
+      "point_count": 462,
+      "categories": {
+        "FP": 1,
+        "TN": 14
+      },
+      "file": "flight_026.json"
+    },
+    {
+      "id": "AZA220_4235",
+      "airport": "EGLC",
+      "point_count": 331,
+      "categories": {
+        "FP": 1,
+        "TN": 9
+      },
+      "file": "flight_027.json"
+    },
+    {
+      "id": "AZA220_4245",
+      "airport": "EGLC",
+      "point_count": 379,
+      "categories": {
+        "FP": 1,
+        "TN": 11
+      },
+      "file": "flight_028.json"
+    },
+    {
+      "id": "AZA222_4114",
+      "airport": "EGLC",
+      "point_count": 520,
+      "categories": {
+        "FP": 11,
+        "TN": 7
+      },
+      "file": "flight_029.json"
+    },
+    {
+      "id": "AZA226_4133",
+      "airport": "EGLC",
+      "point_count": 355,
+      "categories": {
+        "TN": 9,
+        "FP": 2
+      },
+      "file": "flight_030.json"
+    },
+    {
+      "id": "BAW2_272",
+      "airport": "EGLC",
+      "point_count": 569,
+      "categories": {
+        "TN": 17,
+        "FP": 3
+      },
+      "file": "flight_031.json"
+    },
+    {
+      "id": "AAB263_2683",
+      "airport": "EGLC",
+      "point_count": 282,
+      "categories": {
+        "TN": 7
+      },
+      "file": "flight_032.json"
+    },
+    {
+      "id": "ABP711_3211",
+      "airport": "EGLC",
+      "point_count": 220,
+      "categories": {
+        "TN": 6
+      },
+      "file": "flight_033.json"
+    },
+    {
+      "id": "ABP711_3212",
+      "airport": "EGLC",
+      "point_count": 329,
+      "categories": {
+        "TN": 12
+      },
+      "file": "flight_034.json"
+    },
+    {
+      "id": "ABP711_3213",
+      "airport": "EGLC",
+      "point_count": 226,
+      "categories": {
+        "TN": 6
+      },
+      "file": "flight_035.json"
+    },
+    {
+      "id": "ADN34T_200",
+      "airport": "EGLC",
+      "point_count": 186,
+      "categories": {
+        "TN": 5
+      },
+      "file": "flight_036.json"
+    },
+    {
+      "id": "ADN36T_201",
+      "airport": "EGLC",
+      "point_count": 257,
+      "categories": {
+        "TN": 8
+      },
+      "file": "flight_037.json"
+    },
+    {
+      "id": "ADN82K_230",
+      "airport": "EGLC",
+      "point_count": 186,
+      "categories": {
+        "TN": 5
+      },
+      "file": "flight_038.json"
+    },
+    {
+      "id": "ADN85K_231",
+      "airport": "EGLC",
+      "point_count": 231,
+      "categories": {
+        "TN": 6
+      },
+      "file": "flight_039.json"
+    },
+    {
+      "id": "AHO244R_210",
+      "airport": "EGLC",
+      "point_count": 243,
+      "categories": {
+        "TN": 7
+      },
+      "file": "flight_040.json"
+    },
+    {
+      "id": "AHO313E_208",
+      "airport": "EGLC",
+      "point_count": 190,
+      "categories": {
+        "TN": 5
+      },
+      "file": "flight_041.json"
+    },
+    {
+      "id": "AHO313E_234",
+      "airport": "EGLC",
+      "point_count": 202,
+      "categories": {
+        "TN": 6
+      },
+      "file": "flight_042.json"
+    },
+    {
+      "id": "AHO338Q_235",
+      "airport": "EGLC",
+      "point_count": 189,
+      "categories": {
+        "TN": 5
+      },
+      "file": "flight_043.json"
+    },
+    {
+      "id": "AHO349N_211",
+      "airport": "EGLC",
+      "point_count": 268,
+      "categories": {
+        "TN": 7
+      },
+      "file": "flight_044.json"
+    },
+    {
+      "id": "AHO356D_229",
+      "airport": "EGLC",
+      "point_count": 237,
+      "categories": {
+        "TN": 5
+      },
+      "file": "flight_045.json"
+    },
+    {
+      "id": "AHO466V_209",
+      "airport": "EGLC",
+      "point_count": 236,
+      "categories": {
+        "TN": 7
+      },
+      "file": "flight_046.json"
+    }
+  ]
+}
