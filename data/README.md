@@ -1,30 +1,29 @@
 # 数据集说明
 
-本仓库只放与任务定义直接相关的小文件，原始航迹因体积与第三方许可放在网盘。
-下表是全部数据文件的实测大小，完整清单与校验值见 `SHA256SUMS`。
-
-全量数据另在 [Release v1.0-data](https://github.com/EtherealLu/AeroHold/releases/tag/v1.0-data) 提供附件下载，
-与网盘那份是同一批文件，下载后同样用 `sha256sum -c SHA256SUMS` 校验。
+本仓库包含任务定义相关的数据文件，五个机场的原始航迹因单文件超过 GitHub 的 100 MB 限制，
+放在 [Release v1.0-data](https://github.com/EtherealLu/AeroHold/releases/tag/v1.0-data) 作为附件提供。
+全部文件的清单与校验值见 `SHA256SUMS`。
 
 ## 一、文件清单
 
-| 文件 | 大小 | 是否入库 | 说明 |
+| 文件 | 大小 | 位置 | 说明 |
 |---|---|---|---|
-| `EGLL.parquet` | 427 MB | ✗ 网盘 | 希思罗进场航迹，2019-10 至 2019-11 |
-| `LFPG.parquet` | 441 MB | ✗ 网盘 | 戴高乐 |
-| `EHAM.parquet` | 397 MB | ✗ 网盘 | 阿姆斯特丹（无标签） |
-| `EIDW.parquet` | 385 MB | ✗ 网盘 | 都柏林 |
-| `EGLC.parquet` | 125 MB | ✗ 网盘 | 伦敦城 |
-| `hp_labels.parquet` | 17 MB | ✓ 入库 | 逐窗口盘旋标签，任务定义的核心 |
-| `sample_egll_200k.parquet` | 4.1 MB | ✓ 入库 | EGLL 前 20 万行，用于跑通流程 |
-| `SHA256SUMS` | 544 B | ✓ 入库 | 全量文件的 sha256 与字节数 |
+| `EGLL.parquet` | 427 MB | Release 附件 | 希思罗进场航迹，2019-10 至 2019-11 |
+| `LFPG.parquet` | 441 MB | Release 附件 | 戴高乐 |
+| `EHAM.parquet` | 397 MB | Release 附件 | 阿姆斯特丹（无标签） |
+| `EIDW.parquet` | 385 MB | Release 附件 | 都柏林 |
+| `EGLC.parquet` | 125 MB | Release 附件 | 伦敦城 |
+| `hp_labels.parquet` | 17 MB | 本仓库 `data/` | 逐窗口盘旋标签，任务定义的核心 |
+| `sample_egll_200k.parquet` | 4.1 MB | 本仓库 `data/` | EGLL 前 20 万行，用于跑通流程 |
+| `SHA256SUMS` | 544 B | 本仓库 `data/` | 全部文件的 sha256 与字节数 |
 
-合计约 1.79 GB，其中入库部分约 21 MB。
+合计约 1.79 GB。Release 附件可一次下载全部文件，也可用 `scripts/run_on_ecs.sh download`
+从 4TU 原始地址重新拉取；两条路径的校验值相同。
 
-## 二、为什么大文件不入库
+## 二、为什么航迹不进 git
 
-GitHub 对单个文件有 100 MB 的硬限制，上表前五个文件全部超限；仓库总量也会被推到无法克隆的程度。
-因此采用“标签与小样本入库、全量数据随网盘分发”的方式，两边用 `SHA256SUMS` 对齐。
+GitHub 对单个文件有 100 MB 的硬限制，五个航迹文件全部超限；仓库总量也会被推到无法克隆的程度。
+因此采用“标签与小样本入库、完整航迹放 Release 附件”的方式，两边用 `SHA256SUMS` 对齐。
 
 ## 三、数据来源与许可
 
