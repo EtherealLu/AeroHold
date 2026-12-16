@@ -14,7 +14,7 @@ from pathlib import Path
 
 from pyspark.sql import SparkSession, functions as F
 
-sys.path.insert(0, os.environ.get("ADSB_HOME", "/home/hadoop/adsb"))
+sys.path.insert(0, str(Path(os.environ.get("ADSB_HOME", Path(__file__).resolve().parents[1])) / "pipeline"))
 import geometry_features_batch as fixed  # noqa: E402
 
 SRC = "hdfs:///user/hadoop/adsb/runs/partition-egll-20261129T105236Z/partitioned"

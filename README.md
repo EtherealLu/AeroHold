@@ -4,6 +4,18 @@
 
 从 ADS-B 进近航迹中识别飞机的空中等待盘旋，把窗口预测合并成连续等待事件，再统计机场的等待时长、热点区域和并发。
 
+## 查看结果
+
+在仓库根目录执行：
+
+```bash
+python3 viz/serve_aerohold.py
+```
+
+打开 [监测大屏](http://127.0.0.1:8766/screen.html) 或 [分析工作台](http://127.0.0.1:8766/dashboard.html)。Windows 上可用 `python`。大屏使用仓库中的统计结果、峰值时刻 23 架飞机的航迹和 12 月 6 日的实采快照，启动时只需要 Python 3。工作台地图需要联网。
+
+按日期、区域和航班查询全部 14,786 个历史事件时，把事件库所在目录作为参数传入。生成步骤见 [运行说明](RUNBOOK.md)。
+
 ## 数据
 
 | 数据 | 来源 | 许可 | 位置 |
@@ -13,7 +25,7 @@
 | 当日实时航迹 | [adsb.lol](https://www.adsb.lol/docs/open-data/api/) REST API 轮询 | ODbL 1.0 | `live_api/` 采集脚本，不存档快照 |
 
 仓库内 `data/` 放标签、EGLL 前 20 万行样本与校验清单 `SHA256SUMS`；五个机场的完整航迹以 Release 附件发布。
-也可以用 `scripts/run_on_ecs.sh download` 从 4TU 原始地址拉取。详见 `data/README.md`。
+也可以用 `bash scripts/run_on_ecs.sh download full` 从 4TU 原始地址拉取。详见 `data/README.md`。
 检测任务与标签来自上述论文；本项目的工作是多尺度特征、选择性检索复核、事件挖掘、分布式实现与可视化。
 
 另附 Hadoop MapReduce 标签计数算例（报告 2.3 节）：`mapreduce/` 下有输入生成脚本、mapper、reducer 与运行命令。
@@ -22,11 +34,11 @@
 
 两台华为云 ECS：master（NameNode、Spark Master、Worker），slave01（DataNode、Worker）。Ubuntu 24.04，Hadoop 3.4.3，Spark 3.5.9 Standalone，Java 11，Python 3.12。Python 依赖：pyspark 3.5.9、numpy、pandas、pyarrow、pymilvus（Milvus Lite）、matplotlib、scikit-learn、umap-learn。
 
-**部署、数据准备、完整运行命令、踩过的坑和结果口径，全部写在 [RUNBOOK.md](RUNBOOK.md)。** 三个最常被问到的点先放在这里：
+环境配置、分阶段运行命令和结果说明见 [RUNBOOK.md](RUNBOOK.md)。
 
-- 两个节点的 Worker 必须以**主机名**注册（master 的 `conf/spark-env.sh` 加 `export SPARK_LOCAL_HOSTNAME=master`），否则 slave01 拉不到数据，报 `FetchFailedException`。
+- 两台云服务器跨网段部署时，我们让 Worker 以主机名注册（master 的 `conf/spark-env.sh` 加 `export SPARK_LOCAL_HOSTNAME=master`），否则 slave01 拉不到数据，报 `FetchFailedException`。
 - Spark ML 的 driver/executor 环境需含 `setuptools`（`pyspark.ml` 依赖 `distutils`），可视化与数据转换另有独立环境。
-- `viz/public/screen.html` 依赖 `echarts.min.js`，仓库未包含第三方库，见 `viz/public/README-echarts.txt`。
+- `viz/public/screen.html` 依赖 `echarts.min.js`，仓库已附 Apache ECharts 5.6.0 及其许可文件。
 
 ## 目录
 
@@ -64,26 +76,27 @@
 | RF 多尺度 | 0.853 | 0.930 |
 | RF + 选择性检索（4,291 次检索） | 0.857 | 0.931 |
 
-局限：选择性检索相对 RF 的提升经航班 bootstrap 不显著；跨机场直接迁移弱（EGLC F1 ≈ 0.31）；两节点跨公网，双节点比单核慢；自适应分桶未超过调优后的固定 240 s 桶；实时数据无标签，只作候选。
+局限：选择性检索相对 RF 的提升经航班 bootstrap 不显著；跨机场直接迁移弱（EGLC F1 ≈ 0.31）；两节点跨公网，四核试验有作业失败，未得到可比的加速比；自适应分桶未超过调优后的固定 240 s 桶；实时数据无标签，只作候选。
 
 ## 许可
 
-本仓库代码采用 MIT 许可（见 `LICENSE`）。数据来自 4TU.ResearchData、OpenSky Network、xoolive/holding_patterns 与 adsb.lol，按各自来源的许可使用，详见 `data/README.md`。
+本组编写的代码采用 MIT 许可（见 `LICENSE`）。数据来自 4TU.ResearchData、OpenSky Network、xoolive/holding_patterns 与 adsb.lol，按各自来源的许可使用，详见 `data/README.md`。
 
 ## 换一台机器复现要改的配置
 
-脚本里保留了我们集群的默认路径与地址，换环境时用环境变量覆盖，不必改代码：
+下表列出启动脚本读取的环境变量。训练脚本中的历史运行编号见运行说明。
 
 | 变量 | 默认 | 作用 |
 |---|---|---|
-| `ADSB_HOME` | `/home/hadoop/adsb` | 代码与数据的根目录（`live_api/run_live_api.sh`） |
+| `ADSB_HOME` | 仓库根目录 | 代码与数据的根目录（`live_api/run_live_api.sh`） |
 | `ADSB_SPARK_MASTER` | `spark://master:7077` | Spark 提交地址（`scripts/run_on_ecs.sh`） |
 | `ADSB_HDFS_ROOT` | `hdfs:///user/$USER/adsb` | HDFS 输出根 |
-| `ADSB_DOWNLOAD_DIR` | `$PWD/data` | 数据下载目录 |
-| `ADSB_RUN_ID` | 每次生成 | 分阶段运行时保持一致 |
+| `ADSB_DOWNLOAD_DIR` | 仓库下的 `data/` | 数据下载目录 |
+| `ADSB_RUN_ID` | 连续运行时自动生成 | 分阶段运行时须手动设置并保持一致 |
 | `ADSB_DRIVER_HOST` / `ADSB_DRIVER_BIND` | `$(hostname)` / 本机首个地址 | driver 注册地址（跨公网时必须可达） |
 | `LIVE_PY` | `$ADSB_HOME/.venvs/adsb-ml/bin/python` | 实采链路使用的解释器 |
-| `MASTER_IP` | 本机内网地址 | Spark driver 绑定地址（`live_api/run_live_api.sh`） |
+| `ADSB_RF_MODEL` | 原实验 RF-Multi 的 HDFS 路径 | 实采推理时读取的模型 |
+| `MASTER_IP` | `ADSB_DRIVER_BIND` | Spark driver 绑定地址（`live_api/run_live_api.sh`） |
 
 `scripts/run_on_ecs.sh` 的 `prepare`/`baseline` 阶段会调用 `../pipeline/` 下的脚本，目录按仓库结构自动定位。
 其余入口（`pipeline/` 里的训练与评估脚本）仍以我们当时的运行目录为参数默认值，请按路径提示替换。

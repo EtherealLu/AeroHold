@@ -1,4 +1,4 @@
-# 为无标签航迹准备推理所需的数据，后续候选只能用于形态检查，无法直接计算准确率。
+# 以航班为单位取哈希余数。同一航班的点会一起保留，抽样不会切断轨迹。
 
 import sys
 from pyspark.sql import SparkSession, functions as F

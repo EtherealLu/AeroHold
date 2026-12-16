@@ -1,7 +1,7 @@
-"""数据关卡：xoolive/holding_patterns 的现成盘旋标注能否对上 4TU 进场航迹。
+"""用伦敦城市机场的航迹检查盘旋标注的匹配率。
 
 两边的 flight_id 编号方式不同（直接按字符串只对上 7.9%），
-改用"呼号 + 标注窗口落在航迹时间范围内"来关联。
+按呼号匹配后再检查窗口是否落在航迹时间内，首尾各允许两分钟偏差。
 
 用法：python check_adsb_labels.py <hp_labels.parquet.gz> <EGLC_dataset.parquet.gz>
 注意：两个 .parquet.gz 文件其实是未压缩的 parquet，直接用 pandas/pyarrow 读，不要 gunzip。

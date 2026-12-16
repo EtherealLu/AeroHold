@@ -3,7 +3,7 @@ ADSB_DRIVER_HOST=${ADSB_DRIVER_HOST:-$(hostname)}
 ADSB_DRIVER_BIND=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
 # Run on the Huawei Cloud Spark submit host with HDFS and Spark already running.
 set -euo pipefail
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
 phase=${1:-}
 scope=${2:-eglc}
@@ -22,7 +22,7 @@ master=${ADSB_SPARK_MASTER:-spark://master:7077}
 master_ui=${ADSB_SPARK_MASTER_UI:-http://master:8080}
 hdfs_root=${ADSB_HDFS_ROOT:-hdfs:///user/$(id -un)/adsb}
 data_dir=${ADSB_DOWNLOAD_DIR:-$PWD/data}
-if [[ "$phase" != all && -z "${ADSB_RUN_ID:-}" ]]; then
+if [[ "$phase" != all && "$phase" != download && -z "${ADSB_RUN_ID:-}" ]]; then
   printf 'Set ADSB_RUN_ID to the same value for all stages. See README.md.\n' >&2
   exit 2
 fi
@@ -147,7 +147,7 @@ prepare_data() {
   for airport in "${airports[@]}"; do
     trajectory_args+=(--trajectory "$airport=$raw_dir/$airport.parquet")
   done
-  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=$ADSB_DRIVER_HOST --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" prepare_adsb.py "${trajectory_args[@]}" \
+  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=$ADSB_DRIVER_HOST --conf spark.driver.bindAddress=${MASTER_IP:-$ADSB_DRIVER_BIND} --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" "$PWD/pipeline/prepare_adsb.py" "${trajectory_args[@]}" \
     --labels "$raw_dir/hp_labels.parquet" --output "$run_dir/prepared" \
     2>&1 | tee "$log_dir/prepare.log"
   hdfs dfs -cat "$run_dir/prepared/point_quality/part-*" | tee "$log_dir/point-quality.jsonl"
@@ -156,7 +156,7 @@ prepare_data() {
 
 run_baseline() {
   check_cluster
-  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=$ADSB_DRIVER_HOST --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" rule_baseline.py \
+  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=$ADSB_DRIVER_HOST --conf spark.driver.bindAddress=${MASTER_IP:-$ADSB_DRIVER_BIND} --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" "$PWD/pipeline/rule_baseline.py" \
     --prepared "$run_dir/prepared" --output "$run_dir/rule" \
     2>&1 | tee "$log_dir/rule.log"
   hdfs dfs -cat "$run_dir/rule/metrics/part-*" | tee "$log_dir/rule-metrics.jsonl"

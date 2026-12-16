@@ -1,16 +1,16 @@
 #!/bin/bash
 ADSB_DRIVER_HOST=${ADSB_DRIVER_HOST:-$(hostname)}
 ADSB_DRIVER_BIND=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
-ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
+export ADSB_HOME="${ADSB_HOME:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}"
 set -euo pipefail
 
-source /etc/profile.d/bigdata.sh
-cd ${ADSB_HOME}
+if [[ -f /etc/profile.d/bigdata.sh ]]; then source /etc/profile.d/bigdata.sh; fi
+cd -- "$ADSB_HOME" || exit 1
 
 RUN=${1:?}
 ROOT=hdfs:///user/hadoop/adsb/runs
 
-export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
+export PYSPARK_PYTHON="${PYSPARK_PYTHON:-$ADSB_HOME/.venvs/adsb-ml/bin/python}"
 export PYSPARK_DRIVER_PYTHON=$PYSPARK_PYTHON
 
 submit() {
@@ -20,7 +20,7 @@ submit() {
         --executor-cores 1 \
         --executor-memory 768m \
         --driver-memory 512m \
-        --py-files geometry_features_batch.py \
+        --py-files "$ADSB_HOME/pipeline/geometry_features_batch.py" \
         --conf spark.driver.host=$ADSB_DRIVER_HOST \
         --conf spark.driver.bindAddress=$ADSB_DRIVER_BIND \
         --conf spark.driver.port=47000 \
@@ -59,14 +59,14 @@ for AIRPORT in EIDW LFPG; do
         echo "Incomplete partition: $PART"
         exit 1
     else
-        submit partition_flights.py \
+        submit "$ADSB_HOME/pipeline/partition_flights.py" \
             --prepared "$PREP" \
             --output "$PART" \
             --buckets 64 \
             2>&1 | tee -a "outputs/$RUN/$AIRPORT-partition.log"
     fi
 
-    submit geometry_multiairport.py \
+    submit "$ADSB_HOME/pipeline/geometry_multiairport.py" \
         "$AIRPORT" "$PREP" "$PART" "$FEAT" \
         2>&1 | tee -a "outputs/$RUN/$AIRPORT-geometry.log"
 done

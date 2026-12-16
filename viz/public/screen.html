@@ -39,7 +39,7 @@ tr.ev{cursor:pointer}tr.ev:hover{background:#f2f6f6}tr.ev.sel{background:#dcebea
   .xbn{margin-top:8px;font-size:10.5px;color:#8a9599;line-height:1.5;border-top:1px dotted #dde4e6;padding-top:6px}
 </style></head><body><div id="app">
 <header><h1>Aero<em>Hold</em> · 机场空中等待监测</h1><span class="sub" id="scope"></span><span class="sp"></span>
-<div class="mode"><button id="mH" class="on">历史回放 EGLL</button><button id="mL">API 采集（今日）</button></div></header>
+<div class="mode"><button id="mH" class="on">历史回放 EGLL</button><button id="mL">API 采集</button></div></header>
 <section id="kpi"></section>
 <main>
 <div class="col" id="left">
@@ -116,9 +116,35 @@ function drawTrack(){const P=track.pts,ins=p=>p[0]>=track.lo&&p[0]<track.hi;
  $('clock').textContent=`${utc(cur[0])} UTC · 高度 ${cur[3]??'-'} ft · 地速 ${cur[4]??'-'} kt`}
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 播放'}
 $('play').onclick=()=>{if(!track)return;if(timer)return stop();$('play').textContent='❚❚ 暂停';const step=Math.max(1,Math.round(track.pts.length/300));timer=setInterval(()=>{pos=Math.min(track.pts.length-1,pos+step);$('scrub').value=pos;drawTrack();if(pos>=track.pts.length-1)stop()},40)};
-$('scrub').oninput=e=>{pos=+e.target.value;drawTrack()};
+$('scrub').oninput=e=>{if(!track)return;pos=+e.target.value;drawTrack()};
 document.querySelectorAll('.sortb').forEach(b=>b.onclick=()=>{sort=b.dataset.s;document.querySelectorAll('.sortb').forEach(x=>x.classList.toggle('on',x===b));loadList()});
-async function history(){mode='H';F={};$('sorts').style.display='';$('scope').textContent='伦敦希思罗 EGLL · 2019.10–11 · 357,920 窗口';
+// 峰值文件只保存采样点，不含事件的窗口数和精确边界。
+async function peakReplay(){
+ const rows=await get('operations-assets/peak_tracks.json');
+ if(mode!=='H')return;
+ const flights=new Map();
+ for(const r of rows){
+  if(!flights.has(r.trajectory_id))flights.set(r.trajectory_id,[]);
+  flights.get(r.trajectory_id).push([r.point_s,r.latitude,r.longitude,r.altitude,r.groundspeed]);
+ }
+ const entries=Array.from(flights);
+ $('sorts').style.display='none';
+ $('chips').textContent='';
+ $('t5').textContent='峰值时刻航迹';
+ $('cnt').textContent=entries.length+' 架';
+ $('list').innerHTML='<table><tr><th>航班</th><th>首个采样点 UTC</th><th>采样点</th></tr>'+entries.map(([id,pts])=>
+   '<tr class="ev"><td>'+id.split('_')[0]+'</td><td>'+utc(pts[0][0])+'</td><td>'+pts.length+'</td></tr>').join('')+'</table>';
+ const choices=$('list').querySelectorAll('tr.ev');
+ choices.forEach((row,i)=>row.onclick=()=>{
+  const [id,pts]=entries[i];
+  choices.forEach(t=>t.classList.toggle('sel',t===row));
+  track={name:id.split('_')[0],pts,lo:pts[0][0],hi:pts[pts.length-1][0]+1};
+  $('detail').textContent=track.name+' · '+utc(track.lo)+' UTC · '+pts.length+' 个采样点';
+  startTrack();
+ });
+ choices[0]?.click();
+}
+async function history(){mode='H';F={};$('t5').textContent='事件列表';$('sorts').style.display='';$('scope').textContent='伦敦希思罗 EGLL · 2019.10–11 · 357,920 窗口';
  
  const [s,day,hour,dur,reg]=await Promise.all([get('/api/summary'),get('operations-assets/egll_daily.json'),get('operations-assets/egll_hour_of_day.json'),get('operations-assets/egll_duration_histogram.json'),get('/api/regions')]);
  kpi([[s.events.toLocaleString(),'识别出的等待事件'],[s.total_waiting_hours.toFixed(0)+' h','累计空中等待（架·小时）'],[s.median_duration_min.toFixed(1)+' min','单次等待中位时长'],[s.peak_concurrent+' 架','最大同时等待（'+s.peak_time_utc.slice(5,16)+' UTC）'],['+7.1% / r=0.996','测试航班核对：总时长误差 / 小时分布相关']]);
@@ -128,12 +154,13 @@ async function history(){mode='H';F={};$('sorts').style.display='';$('scope').te
  bar('cC',dur.map(d=>d.interval_min.replace('-inf','+')+'′'),dur.map(d=>d.events),'事件',{all:1});
  bar('cD',reg.map(r=>window.RLAB[r.region_id]||r.region_id),reg.map(r=>+(r.seconds/3600).toFixed(1)),'h',{color:'#587e95'});
  ['cA','cB','cC','cD'].forEach(c=>C[c].off('click'));
+ if(s.has_event_db===false)return peakReplay();
  C.cA.on('click',p=>{const d=day[p.dataIndex];F.day={v:Date.parse(d.period+'T00:00:00Z')/1000,label:d.period};delete F.hour;loadList()});
  C.cB.on('click',p=>{if(!F.day)return alert('请先在“每日空中等待”里选一天');F.hour={v:p.dataIndex,label:p.dataIndex+':00'};loadList()});
  C.cC.on('click',p=>{const [a,b]=dur[p.dataIndex].interval_min.split('-');F.dur={v:[+a,b==='inf'?1e9:+b],label:dur[p.dataIndex].interval_min+' 分钟'};loadList()});
  C.cD.on('click',p=>{F.region={v:reg[p.dataIndex].region_id,label:reg[p.dataIndex].region_id};loadList()});
  loadList()}
-async function liveMode(){mode='L';F={};stop();$('sorts').style.display='none';live=await get('/api/live');const s=live.summary,f=live.funnel;
+async function liveMode(){mode='L';F={};$('t5').textContent='事件列表';$('chips').textContent='';stop();$('sorts').style.display='none';live=await get('/api/live');const s=live.summary,f=live.funnel;
  $('scope').textContent=`adsb.lol API 轮询采集 · ${f.utc_start.slice(0,16)}–${f.utc_end.slice(11,16)} UTC · 批处理推理`;
  
  kpi([[f.api_polls,'API 调用次数'],[f.raw_positions.toLocaleString(),'原始位置报告'],[f.egll_arrival_trajectories,'筛出的 EGLL 进场航迹'],[s.candidate_events,'候选等待事件'],[s.total_candidate_minutes.toFixed(1)+' min','候选等待总时长']]);
@@ -145,7 +172,7 @@ async function liveMode(){mode='L';F={};stop();$('sorts').style.display='none';l
  bar('cD',live.events.map(e=>e.name),live.events.map(e=>+e.duration_min.toFixed(1)),'min',{color:'#b46b36'});
  ['cA','cB','cC','cD'].forEach(c=>C[c].off('click'));C.cD.on('click',p=>openLive(p.dataIndex));loadList()}
 function liveList(){$('cnt').textContent=`共 ${live.events.length} 个候选`;$('list').innerHTML='<table><tr><th>航班</th><th>开始 UTC</th><th>时长</th></tr>'+live.events.map((e,i)=>`<tr class="ev" data-i="${i}"><td>${e.name}</td><td>${utc(e.start_s)}</td><td>${e.duration_min.toFixed(1)} min</td></tr>`).join('')+'</table>';
- document.querySelectorAll('tr.ev').forEach(t=>t.onclick=()=>openLive(+t.dataset.i));openLive(0)}
+ document.querySelectorAll('tr.ev').forEach(t=>t.onclick=()=>openLive(+t.dataset.i));if(live.events.length)openLive(0);else{track=null;C.cMap.clear();C.cAlt.clear();$('detail').textContent='本批次未检出候选事件';$('clock').textContent='';$('scrub').max=0}}
 function openLive(i){const e=live.events[i];document.querySelectorAll('tr.ev').forEach(t=>t.classList.toggle('sel',+t.dataset.i===i));
  track={pts:e.points,lo:e.start_s,hi:e.end_s_exclusive,name:e.name};$('detail').innerHTML=`<b>${e.name}</b><b>${utc(e.start_s)} UTC</b><b>候选 ${e.duration_min.toFixed(1)} 分钟</b>无标签 · 候选`;startTrack()}
 $('mH').onclick=()=>{$('mH').classList.add('on');$('mL').classList.remove('on');history()};

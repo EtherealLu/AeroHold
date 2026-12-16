@@ -1,10 +1,10 @@
 #!/bin/bash
 ADSB_DRIVER_HOST=${ADSB_DRIVER_HOST:-$(hostname)}
 ADSB_DRIVER_BIND=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
-ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
+export ADSB_HOME="${ADSB_HOME:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}"
 set -euo pipefail
 
-cd ${ADSB_HOME}
+cd -- "$ADSB_HOME" || exit 1
 
 RUN="$1"
 SRC=hdfs:///user/hadoop/adsb/runs/partition-eglc-20261128T124137Z/partitioned
@@ -38,7 +38,7 @@ for B in {0..15}; do
         --executor-memory 512m \
         --driver-memory 512m \
         --conf spark.driver.host=$ADSB_DRIVER_HOST \
-        --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} \
+        --conf spark.driver.bindAddress=${MASTER_IP:-$ADSB_DRIVER_BIND} \
         --conf spark.driver.port=47000 \
         --conf spark.driver.blockManager.port=47001 \
         --conf spark.blockManager.port=47111 \
@@ -49,7 +49,7 @@ for B in {0..15}; do
         --conf spark.sql.files.maxPartitionBytes=33554432 \
         --conf spark.eventLog.enabled=true \
         --conf "spark.eventLog.dir=file://$LOG/spark-events" \
-        geometry_features_batch.py \
+        "$ADSB_HOME/pipeline/geometry_features_batch.py" \
         --prepared "$SRC" \
         --output "$OUT" \
         --airport EGLC \

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Run on the Huawei Cloud Spark submit host with HDFS and Spark already running.
 set -euo pipefail
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-pipeline_dir="$(cd ../pipeline && pwd)"
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+pipeline_dir="$PWD/pipeline"
 
 phase=${1:-}
 scope=${2:-eglc}
@@ -23,7 +23,7 @@ master=${ADSB_SPARK_MASTER:-spark://master:7077}
 master_ui=${ADSB_SPARK_MASTER_UI:-http://master:8080}
 hdfs_root=${ADSB_HDFS_ROOT:-hdfs:///user/$(id -un)/adsb}
 data_dir=${ADSB_DOWNLOAD_DIR:-$PWD/data}
-if [[ "$phase" != all && -z "${ADSB_RUN_ID:-}" ]]; then
+if [[ "$phase" != all && "$phase" != download && -z "${ADSB_RUN_ID:-}" ]]; then
   printf 'Set ADSB_RUN_ID to the same value for all stages. See README.md.\n' >&2
   exit 2
 fi

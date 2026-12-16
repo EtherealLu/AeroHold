@@ -2,7 +2,7 @@
 
 本仓库包含任务定义相关的数据文件，五个机场的原始航迹因单文件超过 GitHub 的 100 MB 限制，
 放在 [Release v1.0-data](https://github.com/EtherealLu/AeroHold/releases/tag/v1.0-data) 作为附件提供。
-全部文件的清单与校验值见 `SHA256SUMS`。
+六个附件的校验值见 `SHA256SUMS`。
 
 ## 一、文件清单
 
@@ -13,11 +13,11 @@
 | `EHAM.parquet` | 397 MB | Release 附件 | 阿姆斯特丹（无标签） |
 | `EIDW.parquet` | 385 MB | Release 附件 | 都柏林 |
 | `EGLC.parquet` | 125 MB | Release 附件 | 伦敦城 |
-| `hp_labels.parquet` | 17 MB | 本仓库 `data/` | 逐窗口盘旋标签，任务定义的核心 |
+| `hp_labels.parquet` | 17 MB | 本仓库 `data/` 及 Release | 逐窗口盘旋标签，任务定义的核心 |
 | `sample_egll_200k.parquet` | 4.1 MB | 本仓库 `data/` | EGLL 前 20 万行，用于跑通流程 |
-| `SHA256SUMS` | 544 B | 本仓库 `data/` | 全部文件的 sha256 与字节数 |
+| `SHA256SUMS` | 479 B | 本仓库 `data/` | 六个附件的 SHA-256 |
 
-合计约 1.79 GB。Release 附件可一次下载全部文件，也可用 `scripts/run_on_ecs.sh download`
+Release 六个附件合计约 1.75 GiB。可以逐个下载，也可用 `bash scripts/run_on_ecs.sh download full`
 从 4TU 原始地址重新拉取；两条路径的校验值相同。
 
 ## 二、为什么航迹不进 git
@@ -68,15 +68,15 @@ GitHub 对单个文件有 100 MB 的硬限制，五个航迹文件全部超限�
 └── hp_labels.parquet
 ```
 
-把 `<DATA_ROOT>` 填进 `RUNBOOK.md` 第二节的命令行参数；脚本里的 HDFS 路径需换成自己的运行目录。
+默认读取仓库根目录下的 `data/`。若文件放在其他位置，先设置 `export ADSB_DOWNLOAD_DIR=/实际数据目录`。
 
 只用仓库内文件验证流程（样本是 EGLL 的前 20 万行）：
 
 ```bash
-python pipeline/prepare_adsb.py \
-  --trajectory EGLL=data/sample_egll_200k.parquet \
-  --labels data/hp_labels.parquet \
-  --output /tmp/prepare_demo
+spark-submit --master 'local[2]' pipeline/prepare_adsb.py \
+  --trajectory "EGLL=file://$PWD/data/sample_egll_200k.parquet" \
+  --labels "file://$PWD/data/hp_labels.parquet" \
+  --output "file:///tmp/prepare_demo_$(date +%s)"
 ```
 
 `prepare_adsb.py` 的完整参数见其 `--help`：`--trajectory AIRPORT=PATH` 可重复，`--labels` 指定标签，
@@ -84,7 +84,7 @@ python pipeline/prepare_adsb.py \
 
 ## 六、校验下载的数据是否完整
 
-把五个航迹文件与 `hp_labels.parquet` 放到同一个目录，然后在该目录执行：
+把五个航迹文件、`hp_labels.parquet` 与 `SHA256SUMS` 放到同一个目录，然后在该目录执行：
 
 ```bash
 sha256sum -c SHA256SUMS
@@ -99,6 +99,7 @@ sha256sum -c SHA256SUMS
 
 ```bash
 bash live_api/run_live_api.sh collect 30
+# 等采集结束，确认已配置 RF 模型后再执行
 bash live_api/run_live_api.sh process
 ```
 

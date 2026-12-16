@@ -1,11 +1,11 @@
 #!/bin/bash
 ADSB_DRIVER_HOST=${ADSB_DRIVER_HOST:-$(hostname)}
 ADSB_DRIVER_BIND=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
-ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
+export ADSB_HOME="${ADSB_HOME:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}"
 set -eo pipefail
 
-source /etc/profile.d/bigdata.sh
-cd ${ADSB_HOME}
+if [[ -f /etc/profile.d/bigdata.sh ]]; then source /etc/profile.d/bigdata.sh; fi
+cd -- "$ADSB_HOME" || exit 1
 
 MULTI=${1:?}
 RUN=${2:?}
@@ -19,7 +19,7 @@ spark-submit \
     --executor-memory 768m \
     --driver-memory 512m \
     --conf spark.driver.host=$ADSB_DRIVER_HOST \
-    --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} \
+    --conf spark.driver.bindAddress=${MASTER_IP:-$ADSB_DRIVER_BIND} \
     --conf spark.driver.port=47000 \
     --conf spark.driver.blockManager.port=47001 \
     --conf spark.blockManager.port=47111 \
@@ -30,5 +30,5 @@ spark-submit \
     --conf spark.sql.parquet.columnarReaderBatchSize=256 \
     --conf spark.eventLog.enabled=true \
     --conf "spark.eventLog.dir=file://$PWD/outputs/$RUN/spark-events" \
-    prepare_multisource.py "$MULTI" "$RUN" \
+    "$ADSB_HOME/pipeline/prepare_multisource.py" "$MULTI" "$RUN" \
     2>&1 | tee "outputs/$RUN/prepare.log"

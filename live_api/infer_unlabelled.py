@@ -1,5 +1,6 @@
 # 对没有人工标签的航班按时间生成候选窗口，复用训练时的几何特征函数与冻结随机森林。
 
+import os
 import sys
 from pyspark.sql import SparkSession, functions as F
 from pyspark.ml import PipelineModel
@@ -66,7 +67,7 @@ try:
     features = spark.read.parquet(dst + "/features")
 
     model = PipelineModel.load(
-        root + "/rf-egll-20261129T142319Z/models/RF-Multi"
+        os.environ.get("ADSB_RF_MODEL", root + "/rf-egll-20261129T142319Z/models/RF-Multi")
     )
 
     cols = [

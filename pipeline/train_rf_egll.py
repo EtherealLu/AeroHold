@@ -88,7 +88,7 @@ try:
             "bin", F.floor(F.col("score") * 100).cast("int")
         ).persist(StorageLevel.DISK_ONLY)
 
-        # 先在 Executor 按分数百分位刻度和标签计数，Driver 只接收小表，避免逐阈值扫描全表。
+        # 按 0.01 分箱后只收集各箱的正负例数，扫描 101 个阈值时不必反复读取验证集。
         bins = {
             (int(r["bin"]), int(r["label"])): r["count"]
             for r in scored.groupBy("bin", "label").count().collect()

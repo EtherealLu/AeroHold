@@ -278,6 +278,12 @@ window.AeroOperations = (() => {
     }
 
     async function events(token) {
+        const summary=await get("/api/summary");
+        if(token!==generation)return;
+        if(summary.has_event_db===false){
+            root.innerHTML='<h1>历史等待事件</h1><p>逐条查询需要加载 egll_events.sqlite。<a href="screen.html">查看峰值时刻的航迹回放</a></p>';
+            return;
+        }
         const regions=await asset("region_summary");
         if(token!==generation)return;
 

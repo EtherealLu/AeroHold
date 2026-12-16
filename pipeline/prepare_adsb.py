@@ -92,7 +92,6 @@ def run(spark, sources, labels_path, output, tolerance_s):
         F.count("*").alias("raw_points"),
         F.count(F.when(valid, 1)).alias("valid_points_before_dedup"),
     )
-    # Collapse identical points, then reject conflicting versions of the same point.
     profile = F.struct("callsign", "latitude", "longitude", "track", "altitude", "groundspeed", "vertical_rate")
     # 同航班同一时刻若各列完全一致可折叠；若观测冲突，任取一条会引入虚假的位置跳变。
     point_groups = raw.where(valid).groupBy("airport", "trajectory_id", "timestamp").agg(

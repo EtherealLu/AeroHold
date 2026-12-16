@@ -10,11 +10,16 @@ from contextlib import closing
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlsplit, parse_qs
 
-root = Path(sys.argv[1]).resolve()
+root = Path(sys.argv[1] if len(sys.argv) > 1 else "outputs/full-egll-20261129T153410Z").resolve()
 db = root / "egll_events.sqlite"
 public = Path(__file__).resolve().parent / "public"
 
-assert db.is_file()
+assets = public / "operations-assets"
+summary = root / "egll_event_summary.json"
+if not db.is_file():
+    summary = assets / "summary.json"
+elif not summary.is_file():
+    raise SystemExit(f"请将同一次运行生成的 {summary.name} 放到 {db.parent}")
 
 def connect():
     con = sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)
@@ -61,16 +66,25 @@ class Handler(SimpleHTTPRequestHandler):
         }
 
         try:
+            # 实采快照和已导出的统计图不依赖 SQLite。只有逐事件查询需要连接数据库。
+            if url.path == "/api/live":
+                return self.live()
+            if url.path == "/api/summary":
+                payload = json.loads(summary.read_text(encoding="utf-8"))
+                payload["has_event_db"] = db.is_file()
+                return self.reply(payload)
+
+            if not db.is_file():
+                if url.path == "/api/regions":
+                    regions = json.loads((assets / "region_summary.json").read_text(encoding="utf-8"))
+                    return self.reply([
+                        {"region_id": r["region_id"], "events": r["events"], "seconds": r["observed_seconds"]}
+                        for r in sorted(regions, key=lambda r: -r["observed_seconds"])
+                    ])
+                return self.reply({"error": "查询历史事件需要 egll_events.sqlite"}, 503)
+
             with closing(connect()) as con:
-                if url.path == "/api/summary":
-                    self.reply(json.loads(
-                        (root / "egll_event_summary.json").read_text()
-                    ))
-
-                elif url.path == "/api/live":
-                    self.live()
-
-                elif url.path == "/api/events":
+                if url.path == "/api/events":
                     self.events(con, q)
 
                 elif url.path == "/api/event":
@@ -207,7 +221,7 @@ server = ThreadingHTTPServer(
     ("127.0.0.1", port), Handler
 )
 
-print("Database:", db, flush=True)
+print("Database:", db if db.is_file() else "using exported charts and peak tracks", flush=True)
 print("Service port:", port, flush=True)
 print("AEROHOLD_SERVICE_READY", flush=True)
 

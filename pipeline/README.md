@@ -1,12 +1,12 @@
 # 离线分析流水线
 
-本目录是从集群 `~/adsb/` 取回的离线分析脚本，按报告章节归类。数据与模型不进仓库（见根目录 `RUNBOOK.md` 的数据清单），这里保存的是可复现的计算过程。
+本目录是从集群 `~/adsb/` 取回的离线分析脚本，按报告章节归类。历史航迹和标签位置见 [数据说明](../data/README.md)。训练模型保存在 HDFS。
 
 ## 阶段与脚本
 
 | 阶段 | 脚本 | 作用 | 报告位置 |
 |---|---|---|---|
-| 标签构建 | `build_event_database.py`、`analyze_labels.py` | 把外部标注窗口与航迹对齐，生成事件库 | 5.2 |
+| 标签关联 | `prepare_adsb.py`、`analyze_labels.py` | 检查标注分布，按机场、呼号和时间范围匹配航班 | 5.2 |
 | 清洗与预处理 | `prepare_adsb.py`、`prepare_full_vectors.py` | 字段校验、阶段过滤、去重，输出标准 schema | 5.3 |
 | 几何特征 | `geometry_features.py`、`geometry_features_batch.py` | 3/6/12 分钟多尺度几何量（净转角、闭合度、方向一致性） | 6.2 |
 | 基线模型 | `train_baselines_egll.py`、`train_rf_egll.py` | 规则基线、逻辑回归、随机森林 | 6.3 / 7.2 |
@@ -30,5 +30,5 @@ bash live_api/run_live_api.sh process      # 转换 -> HDFS -> Spark 清洗 -> �
 ## 运行前提
 
 - Python 环境：`/home/hadoop/.venvs/adsb-ml`（pyspark、pandas、pyarrow、matplotlib）
-- 模型：`rf-egll-20261129T142319Z`，阈值 0.46，放在 `~/adsb/models/` 下
-- 特征模块：`geometry_features_batch.py` 需与被提交脚本同目录（本目录已含）
+- 模型：通过 `ADSB_RF_MODEL` 指定 HDFS 中的 `models/RF-Multi` 目录，阈值为 0.46
+- 特征模块：实采脚本通过 `--py-files` 分发本目录中的 `geometry_features_batch.py`

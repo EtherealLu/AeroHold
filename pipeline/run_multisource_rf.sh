@@ -1,16 +1,16 @@
 #!/bin/bash
 ADSB_DRIVER_HOST=${ADSB_DRIVER_HOST:-$(hostname)}
 ADSB_DRIVER_BIND=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
-ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
+export ADSB_HOME="${ADSB_HOME:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}"
 set -eo pipefail
 
-source /etc/profile.d/bigdata.sh
-cd ${ADSB_HOME}
+if [[ -f /etc/profile.d/bigdata.sh ]]; then source /etc/profile.d/bigdata.sh; fi
+cd -- "$ADSB_HOME" || exit 1
 
 DATASET=${1:?}
 RUN=${2:?}
 
-export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
+export PYSPARK_PYTHON="${PYSPARK_PYTHON:-$ADSB_HOME/.venvs/adsb-ml/bin/python}"
 export PYSPARK_DRIVER_PYTHON=$PYSPARK_PYTHON
 
 mkdir -p "outputs/$RUN/spark-events"
@@ -22,7 +22,7 @@ spark-submit \
     --executor-memory 768m \
     --driver-memory 512m \
     --conf spark.driver.host=$ADSB_DRIVER_HOST \
-    --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} \
+    --conf spark.driver.bindAddress=${MASTER_IP:-$ADSB_DRIVER_BIND} \
     --conf spark.driver.port=47000 \
     --conf spark.driver.blockManager.port=47001 \
     --conf spark.blockManager.port=47111 \
@@ -33,5 +33,5 @@ spark-submit \
     --conf spark.sql.parquet.columnarReaderBatchSize=256 \
     --conf spark.eventLog.enabled=true \
     --conf "spark.eventLog.dir=file://$PWD/outputs/$RUN/spark-events" \
-    train_multisource_rf.py "$DATASET" "$RUN" \
+    "$ADSB_HOME/pipeline/train_multisource_rf.py" "$DATASET" "$RUN" \
     2>&1 | tee "outputs/$RUN/train.log"

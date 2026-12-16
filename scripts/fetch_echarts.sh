@@ -1,7 +1,9 @@
-#!/bin/bash
-# 大屏依赖 echarts，仓库未入库，运行前执行本脚本下载到 viz/public/
-set -e
-DST="$(dirname "$0")/../viz/public/echarts.min.js"
-URL="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
-curl -fsSL "$URL" -o "$DST"
-echo "saved $DST"
+#!/usr/bin/env bash
+# 仅在本地文件损坏或缺失时使用。
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../viz/public"
+tmp=$(mktemp ./echarts.XXXXXX)
+trap 'rm -f -- "$tmp"' EXIT
+curl -fsSL https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js -o "$tmp"
+printf '%s  %s\n' bf4a223524e40b77c304bec67e1222cf551f14880cf42c69dc046558e11c07b1 "$tmp" | sha256sum -c -
+mv -- "$tmp" echarts.min.js

@@ -4,6 +4,12 @@
 
 脚本里有部分 HDFS 路径和运行 ID 对应我们当时的运行目录（例如 `runs/geometry-egll-20261129T111238Z/features`），复现时按自己的运行 ID 替换。
 
+## 查看大屏
+
+在仓库根目录运行 `python3 viz/serve_aerohold.py`，浏览器打开 http://127.0.0.1:8766/ 。随仓库发布的统计图、峰值航迹和实采快照可以直接查看。使用远程服务器时，先在 VS Code 的“端口”面板转发 8766。
+
+历史事件的逐条检索依赖 SQLite。若已保存事件库和同批次的 `egll_event_summary.json`，按第五节启动。下文介绍从原始数据开始计算的步骤。
+
 ## 一、环境
 
 | 项目 | 版本 | 说明 |
@@ -23,7 +29,7 @@
 
 提交作业时用 `export PYSPARK_PYTHON` 和 `PYSPARK_DRIVER_PYTHON` 指向目标环境；提交流处理作业时 driver 端要用 `.venv-viz`（需要 pandas 和 matplotlib）。
 
-### 部署时踩过的坑（重要）
+### 双节点配置
 
 Spark Worker 默认用本机 IP 注册。我们两台机器分属不同账号、只能经公网互访，master 的 Worker 用私网 IP 注册后 slave01 拉不到数据，出现 `FetchFailedException` 与 stage 重跑。解决办法是在 master 的 `conf/spark-env.sh` 增加：
 
@@ -33,7 +39,7 @@ export SPARK_LOCAL_HOSTNAME=master
 
 然后重启该节点的 Worker，使两个 Worker 都以主机名注册。同时 `/etc/hosts` 里本机写内网 IP、对端写公网 IP。
 
-另外 HDFS 只有一个 DataNode（在 slave01），master 上的 executor 读数据要跨公网，这也是双节点跑起来比单核慢的原因。小数据量作业建议直接用 `--master 'local[2]'`。
+HDFS 只有一个 DataNode，位于 slave01。master 上的 Executor 读取数据要经过公网。实验中的小规模流回放在 `local[2]` 模式运行。
 
 ## 二、数据准备
 
@@ -45,9 +51,30 @@ export SPARK_LOCAL_HOSTNAME=master
 
 - 4TU 的 `.parquet.gz` 文件实际是未压缩的 parquet，直接用 `pandas.read_parquet` 读取，不要 `gunzip`。
 - 标注文件的 `flight_id` 与航迹文件编号方式不同，需按“呼号 + 时间范围”关联；脚本见 `scripts/check_adsb_labels.py`。
-- adsb.lol 不带 key 时每个 IP 每天 500 次请求，采集间隔设 10 秒约 80 分钟用尽配额。
+- 实采前核对接口的可用配额。按当前脚本每 5 秒请求一次，30 分钟约发出 360 次请求。
 
-数据下载后在 HDFS 建原始目录，再运行清洗脚本。
+### 清洗、标签关联和规则基线
+
+在两个节点安装匹配的 Python 环境。以下命令假设 HDFS、Spark Master 和 Worker 已经启动，`hdfs`、`spark-submit` 在 PATH 中。集群运行时请保证两端解释器路径一致。
+
+```bash
+export ADSB_HOME="$PWD"
+export PYSPARK_PYTHON="$ADSB_HOME/.venvs/adsb-ml/bin/python"
+export PYSPARK_DRIVER_PYTHON="$PYSPARK_PYTHON"
+export ADSB_RUN_ID="adsb-$(date -u +%Y%m%dT%H%M%SZ)"
+export ADSB_DOWNLOAD_DIR="$ADSB_HOME/data"
+
+bash scripts/run_on_ecs.sh check
+# 如已从 Release 下载六个文件并放入 data/，跳过下一行。
+bash scripts/run_on_ecs.sh download full
+(cd data && sha256sum -c SHA256SUMS)
+bash scripts/run_on_ecs.sh ingest full
+bash scripts/run_on_ecs.sh prepare full
+bash scripts/run_on_ecs.sh baseline full
+bash scripts/run_on_ecs.sh evidence full
+```
+
+每一步成功后再执行下一步。只验证伦敦城市机场时，将 `full` 换成 `eglc`，跳过六文件校验。分阶段命令须使用同一运行编号。脚本把本地日志写入 `outputs/$ADSB_RUN_ID/`，HDFS 结果默认存放在 `/user/$USER/adsb/runs/$ADSB_RUN_ID/`。检查 `prepare-executors.json` 和 `rule-executors.json` 中各主机的成功任务数。Hadoop 标签计数是单独的算例，见 [MapReduce 说明](mapreduce/README.md)。
 
 ## 三、批处理流程
 
@@ -75,33 +102,46 @@ build_event_database.py      写入 SQLite 供大屏查询
 
 ## 四、实采数据与流处理
 
-```bash
-# 采集（后台运行，默认 10 秒一次）
-python3 live_api/collect_adsb_live.py live_api/raw --minutes 80 --interval 10
+在仓库根目录执行。默认解释器为 `.venvs/adsb-ml/bin/python`，可用 `LIVE_PY` 指定。以下两步之间要等待采集结束，避免把后到的快照计入另一批的统计。
 
-# 转换 + 上传 HDFS + Spark 清洗 + 冻结模型推理 + 事件与出图
-MASTER_IP=<master私网IP> bash live_api/run_live_api.sh process
+```bash
+bash live_api/run_live_api.sh collect 30
+tail -f live_api/collect.log
 ```
 
-流处理：
+看到 `COLLECTION_DONE` 后按 Ctrl+C 退出日志查看。确认 HDFS 已保存训练好的模型，再执行以下命令。若自行训练，改为本次模型的实际路径。
 
 ```bash
-# 用已采集的快照按倍速回放，驱动一个目录流
-python3 live_api/stream_feeder.py replay live_api/raw live_api/stream_in --speedup 6
+export ADSB_RF_MODEL=hdfs:///user/hadoop/adsb/runs/rf-egll-20261129T142319Z/models/RF-Multi
+bash live_api/run_live_api.sh process
+```
 
-# 微批告警（当前在本机 2 核执行，数据量小，未走双节点）
-spark-submit --master 'local[2]' live_api/stream_detect.py file://$PWD/live_api/stream_in outputs/stream
+`process` 读取 `live_api/raw/` 中的快照，执行转换、上传、清洗、推理和事件合并。最后由 `export_live_screen.py` 更新 `viz/public/operations-assets/live_candidates.json`。大屏每 60 秒读取一次 `/api/live`，观测时间以快照内容为准。
+
+回放已采集的数据时，在两个终端中分别启动检测和回放，使用同一个输入目录。
+
+```bash
+mkdir -p live_api/stream_in
+spark-submit --master 'local[2]' live_api/stream_detect.py "file://$PWD/live_api/stream_in" outputs/stream
+```
+
+```bash
+python3 live_api/stream_feeder.py replay live_api/raw live_api/stream_in --speedup 6
 ```
 
 流中的判定用规则（净转角 ≥ 300°、方向一致性 ≥ 0.8、闭合度 ≥ 0.6、中位高度 ≥ 5000 ft、跨度 ≥ 5 分钟），每批约 0.1 秒；报警航段再交给冻结的随机森林批量复核。规则阈值参照历史数据上规则法基线，并在演示数据上目视核对后收紧，未在标注数据上系统调优。
 
-## 五、可视化
+## 五、历史事件查询
+
+`mine_egll_events.py` 在全量预测目录生成 `egll_events.csv` 和 `egll_event_summary.json`。随后用 `extract_event_points_egll.py` 关联观测点，`mine_spatial_egll.py` 计算网格驻留时间，`mine_hotspot_regions.py` 生成区域归属。把 HDFS 中的 `event_points`、`event_spatial_quality`、`region_events` 三个 Parquet 目录下载到同一运行目录的 `service-input/`。
+
+在首次建库时执行 `python3 pipeline/build_event_database.py outputs/full-egll-20261129T153410Z`。该脚本按原实验的 14,786 个事件和 1,927,670 个采样点校验。已有数据库时跳过建库，直接启动服务：
 
 ```bash
 python3 viz/serve_aerohold.py outputs/full-egll-20261129T153410Z 8766
 ```
 
-- `viz/public/screen.html`：交互大屏，历史回放与实采两种模式。ECharts 依赖 `echarts.min.js`，仓库未包含，首次使用前按 `viz/public/README-echarts.txt` 下载到同目录。
+- `viz/public/screen.html`：交互大屏，历史回放与实采两种模式。绘图库随仓库提供。
 - `viz/public/dashboard.html`：分析工作台，含等待空域网格、小时并发、特征探索、跨机场评价。
 - 画面数据来自 SQLite 事件库（`build_event_database.py` 生成）与 `operations-assets/*.json`。
 
@@ -112,39 +152,7 @@ python3 viz/serve_aerohold.py outputs/full-egll-20261129T153410Z 8766
 ## 七、口径说明（避免误读）
 
 1. “耗时降低 34%”是**时序连接的时间桶宽度优化**（120 秒 → 240 秒）在四批两轮上的累计耗时对比，不是并行加速比。
-2. 双节点在该数据规模下**没有加速**：同一 44,014 窗口子集，1 核单节点约 53 秒，4 核双节点超过 900 秒，原因是跨公网 Shuffle 与跨节点读 HDFS 的开销超过并行收益。
+2. 单核基准在 44,014 个窗口上用时约 53 秒。双节点四核试验中，两台机器均完成了部分任务，但有一个作业失败。930.74 秒是该次应用的总运行时间，不能用来计算加速比。
 3. 选择性检索把检索次数从 32,751 降到 4,291（−86.9%），F1 与全量检索持平；相对随机森林的提升（+0.38 个百分点）经航班 bootstrap 检验区间包含 0，未达统计显著。
 4. 实采数据无人工标签，只做航迹形态核查，不报告准确率；API 约 10 秒一个点，比训练数据稀疏，完整窗口仅 10/813。
 5. 事件级最优模型与窗口级最优模型不同：戴高乐留出机场上，窗口级最好的是多源 + 检索，事件级最好的是普通多源随机森林。
-
-## 八、实采接口与复现
-
-### 页面数据来源
-
-- **历史回放**：outputs/full-egll-20261129T153410Z/egll_events.sqlite，2019-10-01 至 11-30、357,920 个窗口。
-- **今日实采**：iz/public/operations-assets/live_candidates.json，由 live_api/run_live_api.sh process 生成，
-  服务端通过 /api/live 暴露，页面每 60 秒取一次。
-
-### 接口
-
-\begin{verbatim}
-GET /api/live   返回最近一次实采快照，含 updated_at 与 poll_seconds
-\end{verbatim}
-
-### 复现步骤
-
-\begin{verbatim}
-bash live_api/run_live_api.sh collect 30
-bash live_api/run_live_api.sh process
-python3 live_api/export_live_screen.py outputs/live-<RUN> live_api/raw
-python3 viz/serve_aerohold.py outputs/full-egll-20261129T153410Z 8766
-\end{verbatim}
-
-process 提交到 spark://master:7077，需要 master 与 slave01 的 Worker 都在线。
-
-### 仓库内容与不包含的内容
-
-仓库包含：pipeline/（离线分析脚本）、live_api/（采集与在线推理）、iz/（三个页面与资产）、
-esults/（指标汇总）。
-
-不包含：原始 ADS-B parquet、事件库 sqlite、模型 pkl、HDFS 中间目录。这些体积大且可由 pipeline/ 重新生成。

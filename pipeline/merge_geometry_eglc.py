@@ -1,4 +1,4 @@
-# 汇集伦敦城市机场的特征批次，使跨机场推理读取统一的窗口表。
+# EGLC 的第 7 批提前单独跑过，合并时从对应的运行目录补回，避免重复计算。
 
 from pyspark.sql import SparkSession, functions as F
 
