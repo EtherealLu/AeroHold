@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# 提交 Hadoop Streaming 标签计数作业。用法： bash mapreduce/run.sh
+set -euo pipefail
+
+HADOOP_HOME=${HADOOP_HOME:-/usr/local/hadoop}
+STREAMING_JAR=${HADOOP_STREAMING:-$HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-3.4.3.jar}
+ROOT=${ADSB_HDFS_ROOT:-hdfs:///user/$(id -un)/adsb}
+INPUT=${1:-$ROOT/mapreduce/labels.tsv}
+OUTPUT=${2:-$ROOT/mapreduce/out}
+HERE=$(cd "$(dirname "$0")" && pwd)
+
+hdfs dfs -rm -r -f "$OUTPUT" >/dev/null 2>&1 || true
+
+hadoop jar "$STREAMING_JAR" \
+  -D mapreduce.job.name="adsb-label-count" \
+  -D mapreduce.job.reduces=1 \
+  -files "$HERE/mapper.py,$HERE/reducer.py" \
+  -mapper "python3 mapper.py" \
+  -combiner "python3 reducer.py" \
+  -reducer "python3 reducer.py" \
+  -input "$INPUT" \
+  -output "$OUTPUT"
+
+hdfs dfs -cat "$OUTPUT/part-00000"

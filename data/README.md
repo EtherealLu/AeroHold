@@ -66,19 +66,28 @@ GitHub 对单个文件有 100 MB 的硬限制，五个航迹文件全部超限�
 
 把 `<DATA_ROOT>` 填进 `RUNBOOK.md` 第二节的命令行参数；脚本里的 HDFS 路径需换成自己的运行目录。
 
-只用仓库内文件验证流程：
+只用仓库内文件验证流程（样本是 EGLL 的前 20 万行）：
 
 ```bash
-python pipeline/prepare_adsb.py --input data/sample_egll_200k.parquet --labels data/hp_labels.parquet ...
+python pipeline/prepare_adsb.py \
+  --trajectory EGLL=data/sample_egll_200k.parquet \
+  --labels data/hp_labels.parquet \
+  --output /tmp/prepare_demo
 ```
 
-## 六、校验网盘那份是否完整
+`prepare_adsb.py` 的完整参数见其 `--help`：`--trajectory AIRPORT=PATH` 可重复，`--labels` 指定标签，
+`--output` 每次用新目录，另有 `--tolerance-seconds`（默认 120）控制标签与轨迹的时间容差。
+
+## 六、校验下载的数据是否完整
+
+把五个航迹文件与 `hp_labels.parquet` 放到同一个目录，然后在该目录执行：
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-六行全部 OK 说明网盘解压出来的文件与产生本仓库结果时用的是同一版数据。
+注意 `SHA256SUMS` 里只有 `哈希  文件名` 两列，用 `-c` 直接校验。`sample_egll_200k.parquet`
+也列在其中，仓库内这个文件可直接通过。全部 OK 说明数据与产生本仓库结果时是同一版。
 
 ## 七、实采数据
 

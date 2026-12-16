@@ -4,15 +4,19 @@
 
 从 ADS-B 进近航迹中识别飞机的空中等待盘旋，把窗口预测合并成连续等待事件，再统计机场的等待时长、热点区域和并发。
 
-## 数据（仓库不含原始数据）
+## 数据
 
-| 数据 | 来源 | 许可 |
-|---|---|---|
-| 五机场进场航迹（2019.10–11） | 4TU.ResearchData, DOI [10.4121/20411868](https://doi.org/10.4121/20411868) | CC BY-NC-SA 3.0 |
-| 6 分钟窗口人工标签 | [xoolive/holding_patterns](https://github.com/xoolive/holding_patterns)，Olive et al., JOAS 2025, DOI 10.59490/joas.2024.7943 | 以原仓库为准 |
-| 当日实时航迹 | [adsb.lol](https://www.adsb.lol/docs/open-data/api/) REST API 轮询 | ODbL 1.0 |
+| 数据 | 来源 | 许可 | 位置 |
+|---|---|---|---|
+| 五机场进场航迹（2019.10–11） | 4TU.ResearchData, DOI [10.4121/20411868](https://doi.org/10.4121/20411868) | CC BY-NC-SA 3.0 | [Release v1.0-data](https://github.com/EtherealLu/AeroHold/releases/tag/v1.0-data) 附件 |
+| 6 分钟窗口人工标签 | [xoolive/holding_patterns](https://github.com/xoolive/holding_patterns)，Olive et al., JOAS 2025, DOI 10.59490/joas.2024.7943 | 以原仓库为准 | `data/hp_labels.parquet` |
+| 当日实时航迹 | [adsb.lol](https://www.adsb.lol/docs/open-data/api/) REST API 轮询 | ODbL 1.0 | `live_api/` 采集脚本，不存档快照 |
 
-下载方式见 `scripts/` 与 `live_api/collect_adsb_live.py`。检测任务与标签来自上述论文；本项目的工作是多尺度特征、选择性检索复核、事件挖掘、分布式实现与可视化。
+仓库内 `data/` 放标签、EGLL 前 20 万行样本与校验清单 `SHA256SUMS`；五个机场的完整航迹以 Release 附件发布。
+也可以用 `scripts/run_on_ecs.sh download` 从 4TU 原始地址拉取。详见 `data/README.md`。
+检测任务与标签来自上述论文；本项目的工作是多尺度特征、选择性检索复核、事件挖掘、分布式实现与可视化。
+
+另附 Hadoop MapReduce 标签计数算例（报告 2.3 节）：`mapreduce/` 下有输入生成脚本、mapper、reducer 与运行命令。
 
 ## 环境与运行
 
@@ -61,4 +65,4 @@
 
 ## 许可
 
-本仓库代码采用 MIT 许可（见 `LICENSE`）。数据与标签不在本仓库内，使用时遵守各自来源的许可。致谢：数据来自 4TU.ResearchData、OpenSky Network 与 adsb.lol。
+本仓库代码采用 MIT 许可（见 `LICENSE`）。数据来自 4TU.ResearchData、OpenSky Network、xoolive/holding_patterns 与 adsb.lol，按各自来源的许可使用，详见 `data/README.md`。
