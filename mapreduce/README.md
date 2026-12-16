@@ -7,7 +7,7 @@
 
 | 文件 | 作用 |
 |---|---|
-| `prepare_input.py` | 把 `data/hp_labels.parquet` 转成制表符分隔的 TSV，每行 `airport\tlabel` |
+| `prepare_input.py` | 把 `data/hp_labels.parquet` 转成制表符分隔的 TSV，每行 `airport\tlabel`（机场转小写） |
 | `mapper.py` | 读一行，输出 `(airport, label)\t1` |
 | `reducer.py` | 把相同键的计数相加；同时兼作 Combiner，Map 端先聚合 |
 | `run.sh` | 提交作业的完整命令 |
@@ -34,14 +34,14 @@ hdfs dfs -cat /user/hadoop/adsb/mapreduce/out/part-00000
 ## 预期结果
 
 ```
-EGLC	false	35105
-EGLC	true	75
-EGLL	false	311396
-EGLL	true	46524
-EIDW	false	109410
-EIDW	true	3035
-LFPG	false	278444
-LFPG	true	188
+eglc	false	35105
+eglc	true	75
+egll	false	311396
+egll	true	46524
+eidw	false	109410
+eidw	true	3035
+lfpg	false	278444
+lfpg	true	188
 ```
 
 报告 2.3 节记录的计数器与本算例一致：Map 输入/输出 784,177 条，Combiner 输出与 Reduce 输出各 8 条。
@@ -54,3 +54,5 @@ EHAM 没有标注，因此不出现。
 - `run.sh` 里 `HADOOP_STREAMING` 用环境变量覆盖，默认指向
   `$HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-3.4.3.jar`。
 - 只读标签文件，不触发任何训练或推理，跑完约一分钟。
+- `run.sh` 设置了 `stream.num.map.output.key.fields=2` 与 `stream.num.reduce.output.key.fields=2`，
+  否则 Hadoop Streaming 默认只取第一列（机场）作键，会把两类标签合成一组。

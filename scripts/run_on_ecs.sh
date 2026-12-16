@@ -2,6 +2,7 @@
 # Run on the Huawei Cloud Spark submit host with HDFS and Spark already running.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+pipeline_dir="$(cd ../pipeline && pwd)"
 
 phase=${1:-}
 scope=${2:-eglc}
@@ -16,6 +17,8 @@ case "$scope" in
   *) printf 'Unknown airport scope: %s\n' "$scope" >&2; exit 2 ;;
 esac
 
+driver_host=${ADSB_DRIVER_HOST:-$(hostname)}
+driver_bind=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
 master=${ADSB_SPARK_MASTER:-spark://master:7077}
 master_ui=${ADSB_SPARK_MASTER_UI:-http://master:8080}
 hdfs_root=${ADSB_HDFS_ROOT:-hdfs:///user/$(id -un)/adsb}
@@ -145,7 +148,7 @@ prepare_data() {
   for airport in "${airports[@]}"; do
     trajectory_args+=(--trajectory "$airport=$raw_dir/$airport.parquet")
   done
-  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=master --conf spark.driver.bindAddress=REDACTED_IP --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" prepare_adsb.py "${trajectory_args[@]}" \
+  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=$driver_host --conf spark.driver.bindAddress=$driver_bind --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" "$pipeline_dir/prepare_adsb.py" "${trajectory_args[@]}" \
     --labels "$raw_dir/hp_labels.parquet" --output "$run_dir/prepared" \
     2>&1 | tee "$log_dir/prepare.log"
   hdfs dfs -cat "$run_dir/prepared/point_quality/part-*" | tee "$log_dir/point-quality.jsonl"
@@ -154,7 +157,7 @@ prepare_data() {
 
 run_baseline() {
   check_cluster
-  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=master --conf spark.driver.bindAddress=REDACTED_IP --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" rule_baseline.py \
+  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=$driver_host --conf spark.driver.bindAddress=$driver_bind --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" "$pipeline_dir/rule_baseline.py" \
     --prepared "$run_dir/prepared" --output "$run_dir/rule" \
     2>&1 | tee "$log_dir/rule.log"
   hdfs dfs -cat "$run_dir/rule/metrics/part-*" | tee "$log_dir/rule-metrics.jsonl"

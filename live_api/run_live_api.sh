@@ -4,10 +4,10 @@
 #   bash run_live_api.sh process       # 采集够了以后（可以采集中途就跑）处理当前已采到的数据
 set -eo pipefail
 source /etc/profile.d/bigdata.sh
-cd /home/hadoop/adsb
+cd "${ADSB_HOME:-/home/hadoop/adsb}"
 
-LIVE=/home/hadoop/adsb/live_api
-PY=${LIVE_PY:-/home/hadoop/.venvs/adsb-ml/bin/python}
+LIVE="${ADSB_HOME:-/home/hadoop/adsb}/live_api"
+PY=${LIVE_PY:-${ADSB_HOME:-/home/hadoop/adsb}/.venvs/adsb-ml/bin/python}
 export PYSPARK_PYTHON=$PY
 export PYSPARK_DRIVER_PYTHON=$PY
 MASTER_IP=${MASTER_IP:-192.168.0.226}

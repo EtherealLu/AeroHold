@@ -37,20 +37,24 @@ GitHub 对单个文件有 100 MB 的硬限制，五个航迹文件全部超限�
 
 `sample_egll_200k.parquet` 共 13 列，列名与含义：
 
+航迹文件（EGLL / EGLC / EIDW / LFPG / EHAM）的列：
+
 | 列 | 含义 |
 |---|---|
-| `flight` | 呼号，同一航班的标识 |
-| `timestamp` | 位置时间（UTC） |
-| `latitude` / `longitude` | 纬度 / 经度 |
-| `baro_altitude` | 气压高度（英尺） |
-| `ground_speed` | 地速（节） |
-| `track` | 航向角（度） |
-| `vertical_rate` | 垂直速率（英尺/分） |
-| `on_ground` | 是否在地面 |
+| `flight_id` | 轨迹编号（清洗后改名为 `trajectory_id`） |
+| `callsign` | 呼号 |
+| `icao24` | 应答机地址 |
+| `timestamp` | 观测时间（UTC） |
+| `latitude` / `longitude` | 纬度 / 经度（度） |
+| `track` | 航迹方向（度） |
+| `altitude` | 高度 |
+| `groundspeed` | 地速 |
+| `vertical_rate` | 垂直速率 |
 | `origin` | 起降机场（缺值率见工作台数据治理视图） |
-| 其余三列 | 接收时间、数据源标记与内部序号 |
+| `squawk` | 应答机编码 |
 
-`hp_labels.parquet` 的列为窗口标识、起止时间、是否盘旋，与航迹按“呼号 + 时间范围”关联。
+`hp_labels.parquet` 的列：`airport`、`flight_id`、`full_id`、`start`、`stop`、`hp`。
+`hp` 是布尔标签，窗口按 6 分钟、步长约 2 分钟重叠；与航迹按“机场 + 呼号 + 时间范围”关联。
 
 ## 五、复现时的目录约定
 
@@ -86,8 +90,8 @@ python pipeline/prepare_adsb.py \
 sha256sum -c SHA256SUMS
 ```
 
-注意 `SHA256SUMS` 里只有 `哈希  文件名` 两列，用 `-c` 直接校验。`sample_egll_200k.parquet`
-也列在其中，仓库内这个文件可直接通过。全部 OK 说明数据与产生本仓库结果时是同一版。
+`SHA256SUMS` 只列 Release 的六个文件（五个航迹 + `hp_labels.parquet`），放齐后 `-c` 应全部 OK。
+样本文件不在清单里，单独校验：`sha256sum data/sample_egll_200k.parquet` 应为 `8234cad5714be945e5c0acfac2ac9f8f5d3e0768ed1d5b51fe990c11316c47e1`。
 
 ## 七、实采数据
 

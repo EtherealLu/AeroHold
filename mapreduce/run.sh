@@ -14,6 +14,8 @@ hdfs dfs -rm -r -f "$OUTPUT" >/dev/null 2>&1 || true
 hadoop jar "$STREAMING_JAR" \
   -D mapreduce.job.name="adsb-label-count" \
   -D mapreduce.job.reduces=1 \
+  -D stream.num.map.output.key.fields=2 \
+  -D stream.num.reduce.output.key.fields=2 \
   -files "$HERE/mapper.py,$HERE/reducer.py" \
   -mapper "python3 mapper.py" \
   -combiner "python3 reducer.py" \

@@ -15,7 +15,7 @@ def main():
     labels = table["hp"].to_pylist()
     with open(dst, "w", encoding="utf-8", newline="\n") as f:
         for a, h in zip(airports, labels):
-            f.write(f"{a}\t{'true' if h else 'false'}\n")
+            f.write(f"{a.lower()}\t{'true' if h else 'false'}\n")
     print(f"rows={len(airports)} -> {dst}")
 
 

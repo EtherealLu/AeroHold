@@ -66,3 +66,21 @@
 ## 许可
 
 本仓库代码采用 MIT 许可（见 `LICENSE`）。数据来自 4TU.ResearchData、OpenSky Network、xoolive/holding_patterns 与 adsb.lol，按各自来源的许可使用，详见 `data/README.md`。
+
+## 换一台机器复现要改的配置
+
+脚本里保留了我们集群的默认路径与地址，换环境时用环境变量覆盖，不必改代码：
+
+| 变量 | 默认 | 作用 |
+|---|---|---|
+| `ADSB_HOME` | `/home/hadoop/adsb` | 代码与数据的根目录（`live_api/run_live_api.sh`） |
+| `ADSB_SPARK_MASTER` | `spark://master:7077` | Spark 提交地址（`scripts/run_on_ecs.sh`） |
+| `ADSB_HDFS_ROOT` | `hdfs:///user/$USER/adsb` | HDFS 输出根 |
+| `ADSB_DOWNLOAD_DIR` | `$PWD/data` | 数据下载目录 |
+| `ADSB_RUN_ID` | 每次生成 | 分阶段运行时保持一致 |
+| `ADSB_DRIVER_HOST` / `ADSB_DRIVER_BIND` | `$(hostname)` / 本机首个地址 | driver 注册地址（跨公网时必须可达） |
+| `LIVE_PY` | `$ADSB_HOME/.venvs/adsb-ml/bin/python` | 实采链路使用的解释器 |
+| `MASTER_IP` | 本机内网地址 | Spark driver 绑定地址（`live_api/run_live_api.sh`） |
+
+`scripts/run_on_ecs.sh` 的 `prepare`/`baseline` 阶段会调用 `../pipeline/` 下的脚本，目录按仓库结构自动定位。
+其余入口（`pipeline/` 里的训练与评估脚本）仍以我们当时的运行目录为参数默认值，请按路径提示替换。
