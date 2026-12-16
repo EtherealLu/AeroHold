@@ -1,4 +1,6 @@
 #!/bin/bash
+ADSB_DRIVER_HOST=${ADSB_DRIVER_HOST:-$(hostname)}
+ADSB_DRIVER_BIND=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
 ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -euo pipefail
 
@@ -19,8 +21,8 @@ submit() {
         --executor-memory 768m \
         --driver-memory 512m \
         --py-files geometry_features_batch.py \
-        --conf spark.driver.host=master \
-        --conf spark.driver.bindAddress=REDACTED_IP \
+        --conf spark.driver.host=$ADSB_DRIVER_HOST \
+        --conf spark.driver.bindAddress=$ADSB_DRIVER_BIND \
         --conf spark.driver.port=47000 \
         --conf spark.driver.blockManager.port=47001 \
         --conf spark.blockManager.port=47111 \

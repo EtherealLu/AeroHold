@@ -1,4 +1,6 @@
 #!/bin/bash
+ADSB_DRIVER_HOST=${ADSB_DRIVER_HOST:-$(hostname)}
+ADSB_DRIVER_BIND=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
 ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 # 同一份 EGLL 子集、同一份代码，只改变 executor 布局：4 核双节点 vs 1 核，交替各跑两轮
 set -eo pipefail
@@ -10,7 +12,7 @@ BATCHES=${1:-8}
 EV=${ADSB_HOME}/outputs/scale-benchmark/spark-events
 mkdir -p "$EV"
 COMMON=(--master spark://master:7077 --driver-memory 768m
-    --conf spark.driver.host=master --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226}
+    --conf spark.driver.host=$ADSB_DRIVER_HOST --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226}
     --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001
     --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0
     --conf spark.hadoop.dfs.client.use.datanode.hostname=true

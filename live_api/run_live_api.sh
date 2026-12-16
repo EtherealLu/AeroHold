@@ -1,4 +1,6 @@
 #!/bin/bash
+ADSB_DRIVER_HOST=${ADSB_DRIVER_HOST:-$(hostname)}
+ADSB_DRIVER_BIND=${ADSB_DRIVER_BIND:-$(hostname -I | awk '{print $1}')}
 ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 # API 采集 -> HDFS -> Spark 清洗 -> 冻结 RF 推理 -> 候选事件与图
 #   bash run_live_api.sh collect 150   # 后台采集 150 分钟（立即返回）
@@ -35,7 +37,7 @@ process)
     hdfs dfs -ls -h "/user/hadoop/adsb/live/$RUN"
     SUBMIT=(spark-submit --master ${LIVE_MASTER:-spark://master:7077}
         --total-executor-cores 2 --executor-cores 1 --executor-memory 768m --driver-memory 768m
-        --conf spark.driver.host=master --conf spark.driver.bindAddress=$MASTER_IP
+        --conf spark.driver.host=$ADSB_DRIVER_HOST --conf spark.driver.bindAddress=$MASTER_IP
         --conf spark.driver.port=$DRIVER_PORT --conf spark.driver.blockManager.port=$((DRIVER_PORT+1))
         --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0
         --conf spark.hadoop.dfs.client.use.datanode.hostname=true
