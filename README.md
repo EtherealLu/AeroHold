@@ -38,6 +38,9 @@
 | `live_api/` | API 采集 → Parquet → HDFS → Spark 清洗 → 冻结模型推理；Structured Streaming 告警；扩展性实验与标签核对 |
 | `viz/` | `serve_aerohold.py`（SQLite 事件库 HTTP API）、`public/index.html`（页面索引）、`public/screen.html`（交互大屏）、`public/dashboard.html`（分析工作台） |
 | `results/` | 实验汇总 CSV / JSON（指标、阈值、检索网格、分桶耗时） |
+| `data/` | 逐窗口标签、EGLL 20 万行样本、`SHA256SUMS` 与数据说明；完整航迹在 Release 附件 |
+| `mapreduce/` | Hadoop Streaming 标签计数算例（报告 2.3 节）：输入生成、mapper、reducer、提交命令 |
+| `requirements.txt` / `requirements-viz.txt` | 两个环境的 pip 依赖 |
 
 ## 运行顺序（摘要）
 
