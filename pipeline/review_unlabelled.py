@@ -1,3 +1,5 @@
+# 从候选事件提取阿姆斯特丹航迹，导出核查表和轨迹图，供人工检查盘旋形态。
+
 import numpy as np
 import pandas as pd
 import pyarrow.dataset as ds

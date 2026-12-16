@@ -1,3 +1,5 @@
+# 按机场、窗口、批次和轮次对齐两组基准输出，逐列检查优化是否改变计算结果。
+
 import sys
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import DoubleType, FloatType

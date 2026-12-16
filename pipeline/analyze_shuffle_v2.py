@@ -1,3 +1,5 @@
+# 沿 SQL 执行、作业和阶段的关联归集任务指标，按执行范围比较 Shuffle 开销。
+
 import json
 import re
 import csv

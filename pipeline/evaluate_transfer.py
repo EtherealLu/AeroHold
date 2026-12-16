@@ -1,3 +1,5 @@
+# 在迁移样本上对照阈值调整与分数校准，并将窗口预测合并为事件检查时间重叠。
+
 import numpy as np
 import pandas as pd
 from pathlib import Path

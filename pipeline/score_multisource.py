@@ -1,3 +1,5 @@
+# 用多源训练结果生成源机场与留出机场的窗口分数，保留航班和窗口键供结果对齐。
+
 import sys
 from pyspark.sql import SparkSession, functions as F
 from pyspark.ml import PipelineModel

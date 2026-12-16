@@ -1,3 +1,5 @@
+# 沿用源机场的列顺序与缩放参数生成推理向量，检查目标机场标签已被遮蔽。
+
 import sys
 import numpy as np
 import pandas as pd
@@ -15,6 +17,7 @@ df = df.sort_values(keys).reset_index(drop=True)
 assert len(df) == 354819
 assert not df.duplicated(keys).any()
 
+# 写出向量前检查目标标签为空。后面的 -1 是缺失占位，不能当作负样本。
 target = df.airport == "LFPG"
 
 assert target.sum() == 278605

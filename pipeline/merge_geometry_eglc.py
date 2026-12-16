@@ -1,3 +1,5 @@
+# 汇集伦敦城市机场的特征批次，使跨机场推理读取统一的窗口表。
+
 from pyspark.sql import SparkSession, functions as F
 
 spark = SparkSession.builder.appName(

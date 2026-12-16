@@ -1,3 +1,5 @@
+# 统一多机场特征顺序与尺度，分别保存参考集、验证集和后续推理需要的缩放参数。
+
 import sys
 import numpy as np
 import pandas as pd

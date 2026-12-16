@@ -1,3 +1,5 @@
+# 将多机场参考向量写入 HNSW 索引。查询返回的向量编号用于回查参考集中的航班和标签。
+
 import sys
 import time
 import numpy as np

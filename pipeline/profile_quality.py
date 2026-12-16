@@ -1,3 +1,5 @@
+# 逐文件检查原始 Parquet 字段质量，保留各机场统计量以便与清洗结果对照。
+
 import csv
 from pathlib import Path
 

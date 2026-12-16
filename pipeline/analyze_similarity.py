@@ -1,3 +1,5 @@
+# 在不同时间尺度上检查特征质量与近邻检索结果，保留近邻标识供航迹复查。
+
 from pathlib import Path
 import numpy as np
 import pandas as pd

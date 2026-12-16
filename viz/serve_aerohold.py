@@ -1,3 +1,5 @@
+# 提供本地工作台与航迹回放接口，按事件编号关联时间范围、采样点和热点区域。
+
 import sys
 import json
 import math

@@ -1,3 +1,5 @@
+# 对照随机森林和近邻复核后的判定，保留具体案例及其参考窗口，便于追踪改判依据。
+
 import numpy as np
 import pandas as pd
 from pathlib import Path

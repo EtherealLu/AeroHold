@@ -1,3 +1,5 @@
+# 按驻留时间降序选取累计占比达到一半的网格，按上下左右相邻关系合并为热点区域。
+
 import sys
 from datetime import datetime, timezone
 from collections import deque
@@ -40,6 +42,7 @@ try:
         if accumulated >= total * 0.5:
             break
 
+    # 仅共边的网格相连，角点相接的两块空域保持分离。取最小坐标为起点使遍历可复现。
     pending = set(selected)
     components = []
 

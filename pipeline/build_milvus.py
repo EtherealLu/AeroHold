@@ -1,3 +1,5 @@
+# 复用 LSH 实验保存的向量和行号建立 Milvus 集合，保证两种检索方法比较相同的对象。
+
 import sys
 import time
 from pathlib import Path

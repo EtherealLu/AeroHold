@@ -1,3 +1,5 @@
+# 将几何特征缺失、观测覆盖率和最大间隔纳入对照，检验采样质量对分类的影响。
+
 import sys
 import csv
 from pathlib import Path
@@ -62,6 +64,7 @@ try:
         for c in multi
     ])
 
+    # 只从训练样本估算中位数。将其固定在变换表达式里，避免测试数据参与缺失值处理。
     quantiles = clean.approxQuantile(multi, [0.5], 0.001)
     assert all(len(v) == 1 for v in quantiles)
 

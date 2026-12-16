@@ -1,3 +1,5 @@
+# 复用质量模型的特征变换，比较九维几何随机森林和补充观测上下文后的随机森林。
+
 import sys
 import csv
 from pathlib import Path
@@ -34,6 +36,7 @@ try:
         parent + "/models/Quality-Context"
     )
 
+    # 复用训练集确定的缺失处理与中心化规则，确保两组森林的区别只来自所用特征。
     transform = parent_model.stages[0]
     context = parent_model.stages[1].getInputCols()
 
@@ -85,6 +88,7 @@ try:
             "bin", F.floor(F.col("score") * 100).cast("int")
         ).persist(StorageLevel.DISK_ONLY)
 
+        # 先在 Executor 按分数百分位刻度和标签计数，Driver 只接收小表，避免逐阈值扫描全表。
         bins = {
             (int(r["bin"]), int(r["label"])): r["count"]
             for r in scored.groupBy("bin", "label").count().collect()
@@ -105,6 +109,7 @@ try:
             f = 2*p*r/max(p+r, 1e-12)
             candidates.append((f,p,k,r,tp,fp,fn,tn))
 
+        # 元组优先比较 F1；并列时依次优先精确率和更高阈值。测试集不参与选取。
         f,p,k,r,tp,fp,fn,tn = max(candidates)
 
         aupr = BinaryClassificationEvaluator(

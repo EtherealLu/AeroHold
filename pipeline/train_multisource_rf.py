@@ -1,3 +1,5 @@
+# 比较多机场随机森林的训练策略，在验证集确定决策阈值并保存给留出机场推理使用。
+
 import sys
 import csv
 import json
@@ -39,6 +41,7 @@ try:
         F.sum("count").alias("class_total")
     )
 
+    # 对每个类别，将三座机场的权重总量调成相等，保留该类别在训练集中的总权重。
     weights = counts.join(totals, "label").withColumn(
         "weight", F.col("class_total") / (3 * F.col("count"))
     )

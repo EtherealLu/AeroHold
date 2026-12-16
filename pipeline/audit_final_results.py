@@ -1,3 +1,5 @@
+# 交叉核对冻结预测、输入向量与检索配置，检查汇总指标能否由保存的结果重算。
+
 import sys
 import json
 import numpy as np

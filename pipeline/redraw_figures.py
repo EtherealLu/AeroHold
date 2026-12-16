@@ -1,3 +1,5 @@
+# 从已保存的预测与检索网格结果重绘曲线，避免为了调整图表样式重复训练模型。
+
 import csv
 import math
 import shutil

@@ -1,3 +1,5 @@
+# 对齐两份几何特征输出，检验分桶策略变化后窗口键和特征值是否一致。
+
 import sys
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import DoubleType, FloatType

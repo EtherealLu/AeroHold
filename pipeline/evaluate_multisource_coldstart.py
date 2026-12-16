@@ -1,3 +1,5 @@
+# 在推理结束后接回留出机场标签，分别核对窗口分类、连续事件和源机场宏平均指标。
+
 import sys
 import numpy as np
 import pandas as pd

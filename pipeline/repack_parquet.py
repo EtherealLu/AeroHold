@@ -1,3 +1,5 @@
+# 调整 Parquet 文件的物理组织并校验重写结果，降低批处理读取大文件时的内存压力。
+
 import sys
 import time
 from pathlib import Path

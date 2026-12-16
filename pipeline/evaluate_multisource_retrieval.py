@@ -1,3 +1,5 @@
+# 在多机场验证集上比较不同近邻数、融合权重与触发范围，保存后续推理使用的配置。
+
 import sys
 import csv
 import json

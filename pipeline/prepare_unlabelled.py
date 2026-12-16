@@ -1,3 +1,5 @@
+# 为无标签航迹准备推理所需的数据，后续候选只能用于形态检查，无法直接计算准确率。
+
 import sys
 from pyspark.sql import SparkSession, functions as F
 from prepare_adsb import read_points

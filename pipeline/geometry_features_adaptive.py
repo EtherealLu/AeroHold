@@ -107,6 +107,7 @@ def extract(windows, points, widths):
         )
     )
 
+    # 桶宽只影响候选点数量。裁剪到真实时间窗后，仍按窗口内时间顺序计算运动量。
     order = Window.partitionBy(*KEY).orderBy("point_s")
 
     for c in ["point_s", "latitude", "longitude", "track"]:

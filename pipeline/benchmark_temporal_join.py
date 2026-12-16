@@ -1,3 +1,5 @@
+# 利用时间窗口和采样点估算时序连接的候选规模，比较不同分桶方案的代价。
+
 import numpy as np
 import pandas as pd
 import pyarrow.dataset as ds

@@ -1,3 +1,5 @@
+# 将全量预测整理为检索向量，保留窗口键和原始得分，便于复核后按航班重建事件。
+
 import sys
 import numpy as np
 import pyarrow.dataset as ds

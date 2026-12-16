@@ -1,3 +1,5 @@
+# 合并 EGLL、EGLC、EIDW 三个源机场，单独保留 LFPG，统一各时间尺度的特征和缺失标记。
+
 import sys
 from pyspark.sql import SparkSession, Window, functions as F
 

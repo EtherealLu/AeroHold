@@ -1,3 +1,5 @@
+# 对多个机场分批计算同一组几何特征，检查各批的完成状态以支持中断后继续处理。
+
 import sys
 import time
 from pyspark.sql import SparkSession, functions as F

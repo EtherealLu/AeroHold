@@ -1,3 +1,5 @@
+# 比较不同机场记录的时间区间，排查同一航程在跨机场评估中的重叠风险。
+
 import sys
 import pandas as pd
 from pathlib import Path

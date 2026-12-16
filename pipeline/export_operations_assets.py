@@ -1,3 +1,5 @@
+# 从带成功标记的运行目录提取统计、区域和峰值轨迹，导出浏览器可直接读取的静态文件。
+
 import json
 import shutil
 import pandas as pd

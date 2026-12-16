@@ -41,6 +41,7 @@ def read_labels(spark, path, airports):
 
 
 def align_flights(labels, flights, tolerance_s):
+    # 同一呼号可跨日复用。先合并同一标注航班的全部窗口边界，再用时间范围筛选同机场的航迹。
     labelled_flights = labels.groupBy("airport", "label_flight_id").agg(
         F.min("window_start").alias("label_start"),
         F.max("window_stop").alias("label_stop"),
@@ -62,6 +63,7 @@ def align_flights(labels, flights, tolerance_s):
     match = labelled_flights.join(candidates, ["airport", "label_flight_id"], "left").fillna(
         0, subset=["candidate_count", "strict_candidate_count"],
     )
+    # 正向唯一仍可能发生多对一关联。反查同一轨迹被选中的次数，把复用和歧义单独计入质控。
     reverse_counts = candidates.where("candidate_count = 1").groupBy("airport", "trajectory_id").agg(
         F.count("*").alias("reverse_count"),
     )
@@ -92,6 +94,7 @@ def run(spark, sources, labels_path, output, tolerance_s):
     )
     # Collapse identical points, then reject conflicting versions of the same point.
     profile = F.struct("callsign", "latitude", "longitude", "track", "altitude", "groundspeed", "vertical_rate")
+    # 同航班同一时刻若各列完全一致可折叠；若观测冲突，任取一条会引入虚假的位置跳变。
     point_groups = raw.where(valid).groupBy("airport", "trajectory_id", "timestamp").agg(
         F.min(profile).alias("point"), F.max(profile).alias("last_variant"),
     )
@@ -122,6 +125,7 @@ def run(spark, sources, labels_path, output, tolerance_s):
         & (F.col("window_stop").cast("long") - F.col("window_start").cast("long")).between(300, 360)
     )
     valid_labels = labels.where(valid_label).dropDuplicates()
+    # 完全相同的行已去重。此时仍重复的窗口键存在冲突，不能按出现顺序决定标签。
     bad_keys = valid_labels.groupBy("airport", "window_id").count().where("count > 1").select("airport", "window_id")
     valid_labels = valid_labels.join(bad_keys, ["airport", "window_id"], "left_anti").persist(StorageLevel.DISK_ONLY)
     if not valid_labels.take(1):

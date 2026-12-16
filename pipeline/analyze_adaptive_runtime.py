@@ -1,3 +1,5 @@
+# 按批次对齐固定桶与自适应桶的运行记录，避免把不同航班规模造成的耗时差当作算法收益。
+
 import re
 import csv
 from pathlib import Path

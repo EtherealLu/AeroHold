@@ -1,3 +1,5 @@
+# 在相同的航班划分上比较规则法、单尺度与多尺度逻辑回归，保存验证集指标。
+
 import sys
 import csv
 from pathlib import Path

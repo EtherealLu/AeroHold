@@ -1,3 +1,5 @@
+# 按航班划分提取参考窗口与验证查询，保留几何特征完整性供后续选择性检索使用。
+
 import sys
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -50,6 +52,7 @@ try:
         F.col("window_id")
     )
 
+    # 重叠窗口高度相关。每个训练航班每类最多取四个完整窗口，减少长航班对案例库的支配。
     reference = df.where(
         "split = 'train' AND complete"
     ).select(*fields).withColumn(

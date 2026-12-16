@@ -1,3 +1,5 @@
+# 用参考集的均值和标准差统一九个几何特征的尺度，保存变换参数供新查询复用。
+
 import sys
 import numpy as np
 import pyarrow.dataset as ds
@@ -32,6 +34,7 @@ v = val[cols].to_numpy(dtype=np.float64)
 
 assert np.isfinite(x).all()
 
+# 仅用案例库拟合缩放参数。近乎常量的列令分母为 1，避免把浮点噪声放大。
 mean = x.mean(axis=0)
 std = x.std(axis=0)
 std[std < 1e-12] = 1.0

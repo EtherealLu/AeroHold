@@ -1,3 +1,5 @@
+# 导出伦敦城市机场的航班案例与采样点索引，供网页对照真实标签和规则预测。
+
 import json
 import math
 from collections import defaultdict, Counter

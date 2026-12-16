@@ -1,3 +1,5 @@
+# 在特征完整的样本中比较聚类结果，分别输出簇的统计特征和单个窗口的归属。
+
 from pathlib import Path
 
 import numpy as np

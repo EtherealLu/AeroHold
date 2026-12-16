@@ -1,3 +1,5 @@
+# 汇总多尺度几何特征，导出相似度矩阵及低维投影，供工作台对照航迹形态。
+
 import time
 from pathlib import Path
 

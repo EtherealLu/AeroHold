@@ -1,3 +1,5 @@
+# 冻结验证集选出的检索参数，分别评估希思罗独立测试航班和伦敦城市机场迁移样本。
+
 import sys
 import csv
 import json
@@ -92,6 +94,7 @@ try:
         if name == "egll_test":
             assert not set(flights) & set(data["flight"])
 
+        # 只有九维特征完整、且森林分数接近决策阈值的窗口才查询索引，其他窗口沿用原分数。
         active = np.flatnonzero(
             data["complete"]
             & (np.abs(rf-threshold) <= radius)
@@ -140,6 +143,7 @@ try:
                     axis=1
                 )
 
+                # 在召回集合中精排，按航班去重，防止同一次等待的重叠窗口反复投票。
                 order = np.lexsort((candidates, d2))
                 seen = set()
                 selected = []
@@ -165,6 +169,7 @@ try:
                 neighbor_ids[lo+j] = ids
                 neighbor_d2[lo+j] = d
 
+                # 用局部距离中位数设定权重尺度。减去最近距离可避免所有权重同时下溢，归一化后比例不变。
                 sigma2 = max(np.median(d), 1e-8)
                 weights = np.exp(
                     -(d-d[0])/(2*sigma2)

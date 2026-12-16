@@ -1,3 +1,5 @@
+# 按航班是否含阳性窗口分层，再按 70%、15%、15% 划分，防止重叠窗口跨集合泄漏。
+
 import sys
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -22,8 +24,10 @@ try:
         F.max(F.col("hp").cast("int")).alias("has_positive")
     )
 
+    # 同航班各窗口共享观测点。先在航班层按是否出现过等待分层，最后再回连窗口。
     w = Window.partitionBy("airport", "has_positive")
 
+    # 使用固定哈希排序，哈希碰撞时用航班编号决定顺序，避免分区数改变划分结果。
     order = w.orderBy(
         F.xxhash64("trajectory_id", F.lit(42)),
         F.col("trajectory_id")

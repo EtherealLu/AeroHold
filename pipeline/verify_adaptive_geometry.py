@@ -1,3 +1,5 @@
+# 用 Spark 对照自适应分桶方案和连接基准，核查候选规模与实际计算结果。
+
 import csv
 import math
 import time

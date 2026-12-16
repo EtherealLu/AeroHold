@@ -1,3 +1,5 @@
+# 用小批航班验证分桶代价估计和特征计算，再对更大范围执行同一连接策略。
+
 import sys
 import time
 from bisect import bisect_left, bisect_right
@@ -22,6 +24,7 @@ keys = ["airport", "trajectory_id"]
 
 def choose_width(times, intervals):
     t = sorted(times or [])
+    # 代价取候选点对数加八倍窗口副本数。系数 8 是实验启发值，实际收益另用批次计时检验。
     options = []
 
     for b in [30, 60, 120, 240, 480]:

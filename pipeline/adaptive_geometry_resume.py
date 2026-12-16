@@ -1,3 +1,5 @@
+# 续跑分批时序连接实验。沿用原批次和分桶方案，保留已完成批次的结果供逐批核对。
+
 import sys
 import time
 from bisect import bisect_left, bisect_right
@@ -22,6 +24,7 @@ keys = ["airport", "trajectory_id"]
 
 def choose_width(times, intervals):
     t = sorted(times or [])
+    # 代价取候选点对数加八倍窗口副本数。系数 8 是实验启发值，实际收益另用批次计时检验。
     options = []
 
     for b in [30, 60, 120, 240, 480]:

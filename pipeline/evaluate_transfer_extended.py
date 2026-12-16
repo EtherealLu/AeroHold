@@ -1,3 +1,5 @@
+# 扩展跨机场对照，比较本地拟合与分数校准对窗口排序和事件识别的影响。
+
 import numpy as np
 import pandas as pd
 from pathlib import Path

@@ -1,3 +1,5 @@
+# 同一航班内合并阳性区间，用事件一对一匹配和累计时间交并比分别评价次数与时长。
+
 import sys
 import csv
 import numpy as np
@@ -23,6 +25,7 @@ def build_events(data, positive):
     for i in np.flatnonzero(positive):
         flight = str(data["flight"][i])
         lo = int(data["base_lo"][i])
+        # 输入的终止秒包含在窗口内。转成左闭右开区间后，时长可直接相减。
         hi = int(data["base_hi"][i]) + 1
 
         assert 0 < hi-lo <= 600
@@ -76,6 +79,7 @@ def compare(ref, pred):
             else:
                 j += 1
 
+        # 按 IoU 从高到低做一对一匹配，防止一次等待被拆成多个预测后重复记为命中。
         used_a = set()
         used_b = set()
 

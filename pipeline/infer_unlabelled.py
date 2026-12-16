@@ -1,3 +1,5 @@
+# 对没有人工标签的航班按时间生成候选窗口，复用训练时的几何特征函数与冻结随机森林。
+
 import sys
 from pyspark.sql import SparkSession, functions as F
 from pyspark.ml import PipelineModel

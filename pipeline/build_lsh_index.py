@@ -1,3 +1,5 @@
+# 建立窗口向量的局部敏感哈希索引，保存索引输入和查询集合供检索基准复用。
+
 import sys
 import csv
 import time

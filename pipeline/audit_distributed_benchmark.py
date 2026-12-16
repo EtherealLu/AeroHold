@@ -1,3 +1,5 @@
+# 核对扩展性实验的执行记录和批次耗时，区分资源配置与实际完成的任务。
+
 import sys
 import json
 from pathlib import Path

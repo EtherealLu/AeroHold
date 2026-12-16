@@ -1,3 +1,5 @@
+# 按特征投影和近邻查询中的窗口定位原始采样点，供分析页面联动查看位置与时间。
+
 from pathlib import Path
 from collections import defaultdict
 import json

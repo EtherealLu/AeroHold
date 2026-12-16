@@ -1,3 +1,5 @@
+# 生成自适应时序连接的特征计算脚本。修改生成逻辑后需重新核对固定桶与自适应桶的输出。
+
 from pathlib import Path
 
 s = Path("geometry_features_batch.py").read_text()

@@ -1,3 +1,5 @@
+# 在全量窗口上应用验证阶段选定的复核策略，输出事件统计所需的最终预测。
+
 import sys
 import json
 import time

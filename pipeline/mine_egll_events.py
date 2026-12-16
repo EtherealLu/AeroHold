@@ -1,3 +1,5 @@
+# 合并同一航班的重叠阳性窗口，按区间端点计算并发量，并按时间段分摊等待秒数。
+
 import sys
 import csv
 import json
@@ -84,6 +86,7 @@ events.sort(key=lambda r: r["start_s"])
 
 assert sum(e["windows"] for e in events) == 49615
 
+# 按小时切开跨界事件。在每个起点加一、终点减一，扫描端点即可同时得到峰值和累计架秒。
 edges = defaultdict(Counter)
 starts = Counter()
 

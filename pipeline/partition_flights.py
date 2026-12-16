@@ -1,3 +1,5 @@
+# 对航迹点和标注窗口使用相同的机场与航班哈希键，让同一航班的两类记录落入同一批。
+
 import argparse
 from pyspark.sql import SparkSession, functions as F
 

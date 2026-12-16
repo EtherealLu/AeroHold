@@ -1,3 +1,5 @@
+# 统一加载已训练的分类模型，保存各模型的窗口分数，供独立评价和案例复核使用。
+
 import sys
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F

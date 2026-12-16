@@ -1,3 +1,5 @@
+# 从 Spark 事件日志提取数据交换量，配合耗时检查不同连接策略的代价。
+
 import json
 import re
 import csv

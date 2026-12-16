@@ -1,3 +1,5 @@
+# 汇集希思罗的特征批次，为按航班划分训练集、验证集和测试集提供统一输入。
+
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 

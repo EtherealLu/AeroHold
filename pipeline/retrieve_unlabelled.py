@@ -1,3 +1,5 @@
+# 对阿姆斯特丹的无标签窗口做近邻复核，将连续命中整理为可回放的候选事件。
+
 import sys
 import csv
 import json

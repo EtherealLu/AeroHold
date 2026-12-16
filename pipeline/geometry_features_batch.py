@@ -85,6 +85,7 @@ def extract(windows, points):
         "bucket", F.floor(F.col("point_s") / BUCKET)
     )
 
+    # 只展开时间窗跨越的桶，按航班与桶等值连接后再裁边，避免把全航班的点与所有窗口两两组合。
     indexed = windows.withColumn(
         "context_lo",
         F.least("short_lo", "base_lo", "long_lo")
@@ -137,6 +138,7 @@ def extract(windows, points):
         hi = F.col(name + "_hi")
         inside = F.col("point_s").between(lo, hi)
 
+        # 长尺度内的相邻点可能跨越短尺度的左边界。只累计两端都在本尺度、且间隔不超过 15 秒的步长。
         same_interval = inside & (F.col("prev_point_s") >= lo)
         valid_step = same_interval & F.col("gap").between(
             1, MAX_GAP

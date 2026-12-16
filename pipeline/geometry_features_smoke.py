@@ -107,6 +107,7 @@ def extract(windows, points):
         )
     )
 
+    # 抽样验证时沿用正式计算的排序键，便于按窗口逐项复查相邻点和转向角。
     order = Window.partitionBy(*KEY).orderBy("point_s")
 
     for c in ["point_s", "latitude", "longitude", "track"]:

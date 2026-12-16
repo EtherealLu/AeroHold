@@ -1,3 +1,5 @@
+# 从原始窗口标注统计各机场的类别分布，为核对关联前后的样本损失提供基准。
+
 import json
 from collections import defaultdict
 from pathlib import Path

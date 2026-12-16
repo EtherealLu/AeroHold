@@ -1,3 +1,5 @@
+# 用已训练的模型给希思罗全部窗口打分。全量结果用于运营统计，泛化评价另取测试集。
+
 import sys
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F

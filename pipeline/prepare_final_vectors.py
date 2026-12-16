@@ -1,3 +1,5 @@
+# 用训练阶段保存的缩放参数转换最终评价样本，保证查询向量与案例库使用同一坐标系。
+
 import sys
 import numpy as np
 import pyarrow.dataset as ds

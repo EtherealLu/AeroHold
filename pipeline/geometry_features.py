@@ -107,6 +107,7 @@ def extract(windows, points):
         )
     )
 
+    # 按窗口内观测时间计算相邻航向差。圆周差取最短方向，例如 359° 到 1° 只转过 2°。
     order = Window.partitionBy(*KEY).orderBy("point_s")
 
     for c in ["point_s", "latitude", "longitude", "track"]:

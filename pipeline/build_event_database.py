@@ -1,3 +1,5 @@
+# 把事件表、采样点和区域驻留记录关联到同一个事件编号，构建供页面查询的 SQLite 库。
+
 import sys
 import csv
 import sqlite3
@@ -10,6 +12,7 @@ src = root / "service-input"
 db = root / "egll_events.sqlite"
 tmp = root / f"egll_events.{os.getpid()}.tmp"
 
+# 只在新目录建库，用临时文件完成填充和校验，防止查询端读到只写了一半的结果。
 assert not db.exists()
 
 con = sqlite3.connect(tmp)

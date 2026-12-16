@@ -1,3 +1,5 @@
+# 用同一份验证近邻缓存搜索触发半径、近邻数和融合权重，避免为每组参数重建索引。
+
 import sys
 import csv
 import json
@@ -78,6 +80,7 @@ else:
                     axis=1
                 )
 
+                # 对近似召回的候选按真实平方距离重排，以行号打破平局。一个航班只保留最近窗口。
                 order = np.lexsort((candidates, d2))
                 seen = set()
                 selected = []
@@ -239,6 +242,7 @@ for k in [5, 10, 15]:
     )
 
     for alpha in [0.25, 0.5, 0.75]:
+        # 半径决定哪些完整窗口需要复核。半径为 1 时覆盖所有完整窗口，用作检索成本对照。
         for radius in [0.05, 0.10, 0.20, 0.30, 1.0]:
 
             mask = np.abs(

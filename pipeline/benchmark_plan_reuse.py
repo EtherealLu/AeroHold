@@ -1,3 +1,5 @@
+# 固定四个批次并重复两轮，比较 120 秒桶、240 秒桶与复用预计算计划的自适应连接。
+
 import sys
 import csv
 import time

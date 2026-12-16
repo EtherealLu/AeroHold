@@ -1,3 +1,5 @@
+# 在伦敦城市机场样本上验证 Spark MLlib 的特征与训练流程，独立于希思罗正式评价。
+
 from pyspark.sql import SparkSession, Window, functions as F
 from pyspark.ml import Pipeline
 from pyspark.ml.feature import Imputer, VectorAssembler

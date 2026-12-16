@@ -1,3 +1,5 @@
+# 从航班元数据检查样本交集，避免仅凭相似呼号推断两个窗口属于同一次飞行。
+
 import sys
 import numpy as np
 import pandas as pd

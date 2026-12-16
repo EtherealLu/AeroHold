@@ -1,3 +1,5 @@
+# 根据预测文件中的近邻编号回查参考窗口，导出单个决策所用的案例证据。
+
 import numpy as np
 import pandas as pd
 from pathlib import Path

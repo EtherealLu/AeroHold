@@ -60,6 +60,7 @@ def evaluate(pts):
 
 def batch(df, bid):
     t0 = time.time()
+    # 微批仅含单机场少量快照，状态由 Driver 按机号维护。扩大覆盖范围时需要改用分布式状态。
     rows = df.collect()
     for r in rows:
         try:

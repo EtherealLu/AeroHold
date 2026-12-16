@@ -1,3 +1,5 @@
+# 用希思罗参考集建立 HNSW 案例库，验证集只作为查询输入，避免检索命中自身。
+
 import sys
 import time
 import numpy as np

@@ -1,3 +1,5 @@
+# 广播事件区间，按航班关联原始点并裁剪到事件范围，每五秒保留一个代表点。
+
 import sys
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F

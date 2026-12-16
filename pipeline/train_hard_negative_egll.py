@@ -1,3 +1,5 @@
+# 在训练集中找出被质量模型打高分的负例，分别提高其训练权重，观察误报与召回变化。
+
 import sys
 import csv
 from pathlib import Path
@@ -37,6 +39,7 @@ try:
         stages=parent_model.stages[:-1]
     )
 
+    # 父模型对负例的得分达到 0.39 时标为难负例。只在拟合时加权，验证集保持原类别分布。
     train = parent_model.transform(
         df.where("split = 'train'")
     ).select(

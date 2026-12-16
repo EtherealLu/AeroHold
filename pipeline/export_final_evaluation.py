@@ -1,3 +1,5 @@
+# 从最终预测和标签计算精确率召回率曲线及混淆矩阵，导出工作台使用的 SVG。
+
 import numpy as np
 from pathlib import Path
 

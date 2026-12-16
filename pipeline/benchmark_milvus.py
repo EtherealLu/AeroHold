@@ -1,3 +1,5 @@
+# 对同一组查询比较向量检索结果和参考排序，同时记录查询耗时及返回的近邻。
+
 import csv
 import time
 from pathlib import Path

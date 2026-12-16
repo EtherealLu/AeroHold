@@ -1,3 +1,5 @@
+# 将坐标映射到两公里网格，按采样桶与等待事件的交集累计驻留秒数。
+
 import sys
 import math
 from pyspark.sql import SparkSession
@@ -39,6 +41,7 @@ try:
         & F.col("longitude").between(-180, 180)
     )
 
+    # 先做局部平面投影。边界采样桶只计与事件区间重叠的秒数，防止两端各多计一个桶。
     df = df.withColumn(
         "x_m", (F.col("longitude") - lon0) * kx
     ).withColumn(

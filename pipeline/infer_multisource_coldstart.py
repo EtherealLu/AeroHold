@@ -1,3 +1,5 @@
+# 读取源机场确定的分类阈值和检索参数，对留出机场执行推理，预测阶段不使用目标标签。
+
 import sys
 import json
 import time
