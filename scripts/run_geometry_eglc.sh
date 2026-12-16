@@ -1,7 +1,8 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -euo pipefail
 
-cd /home/hadoop/adsb
+cd ${ADSB_HOME}
 
 RUN="$1"
 SRC=hdfs:///user/hadoop/adsb/runs/partition-eglc-20261128T124137Z/partitioned

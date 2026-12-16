@@ -145,7 +145,7 @@ prepare_data() {
   for airport in "${airports[@]}"; do
     trajectory_args+=(--trajectory "$airport=$raw_dir/$airport.parquet")
   done
-  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=master --conf spark.driver.bindAddress=192.168.0.226 --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" prepare_adsb.py "${trajectory_args[@]}" \
+  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=master --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" prepare_adsb.py "${trajectory_args[@]}" \
     --labels "$raw_dir/hp_labels.parquet" --output "$run_dir/prepared" \
     2>&1 | tee "$log_dir/prepare.log"
   hdfs dfs -cat "$run_dir/prepared/point_quality/part-*" | tee "$log_dir/point-quality.jsonl"
@@ -154,7 +154,7 @@ prepare_data() {
 
 run_baseline() {
   check_cluster
-  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=master --conf spark.driver.bindAddress=192.168.0.226 --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" rule_baseline.py \
+  spark-submit --total-executor-cores 4 --executor-cores 2 --executor-memory 512m --driver-memory 512m --conf spark.driver.host=master --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 --conf spark.hadoop.dfs.client.use.datanode.hostname=true "${spark_args[@]}" rule_baseline.py \
     --prepared "$run_dir/prepared" --output "$run_dir/rule" \
     2>&1 | tee "$log_dir/rule.log"
   hdfs dfs -cat "$run_dir/rule/metrics/part-*" | tee "$log_dir/rule-metrics.jsonl"

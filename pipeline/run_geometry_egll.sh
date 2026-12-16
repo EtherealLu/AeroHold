@@ -1,6 +1,7 @@
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -euo pipefail
 
-cd /home/hadoop/adsb
+cd ${ADSB_HOME}
 
 RUN="$1"
 SRC=hdfs:///user/hadoop/adsb/runs/partition-egll-20261129T105236Z/partitioned
@@ -35,7 +36,7 @@ for B in {0..63}; do
         --executor-memory 768m \
         --driver-memory 512m \
         --conf spark.driver.host=master \
-        --conf spark.driver.bindAddress=192.168.0.226 \
+        --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} \
         --conf spark.driver.port=47000 \
         --conf spark.driver.blockManager.port=47001 \
         --conf spark.blockManager.port=47111 \

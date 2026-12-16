@@ -1,13 +1,14 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 # API 采集 -> HDFS -> Spark 清洗 -> 冻结 RF 推理 -> 候选事件与图
 #   bash run_live_api.sh collect 150   # 后台采集 150 分钟（立即返回）
 #   bash run_live_api.sh process       # 采集够了以后（可以采集中途就跑）处理当前已采到的数据
 set -eo pipefail
 source /etc/profile.d/bigdata.sh
-cd "${ADSB_HOME:-/home/hadoop/adsb}"
+cd "${ADSB_HOME:-${ADSB_HOME}}"
 
-LIVE="${ADSB_HOME:-/home/hadoop/adsb}/live_api"
-PY=${LIVE_PY:-${ADSB_HOME:-/home/hadoop/adsb}/.venvs/adsb-ml/bin/python}
+LIVE="${ADSB_HOME:-${ADSB_HOME}}/live_api"
+PY=${LIVE_PY:-${ADSB_HOME:-${ADSB_HOME}}/.venvs/adsb-ml/bin/python}
 export PYSPARK_PYTHON=$PY
 export PYSPARK_DRIVER_PYTHON=$PY
 MASTER_IP=${MASTER_IP:-192.168.0.226}

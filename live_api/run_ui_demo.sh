@@ -1,15 +1,16 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 # 小数据量（1 个批次）的双节点运行，结束后让应用多停留 HOLD 秒，方便截 4040 的 Jobs/Stages/Executors
 source /etc/profile.d/bigdata.sh
-cd /home/hadoop/adsb
-export PYSPARK_PYTHON=/home/hadoop/.venvs/adsb-ml/bin/python
+cd ${ADSB_HOME}
+export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
 export PYSPARK_DRIVER_PYTHON=$PYSPARK_PYTHON
 export HOLD_UI_SECONDS=${HOLD:-480}
-EV=/home/hadoop/adsb/outputs/scale-benchmark/spark-events
+EV=${ADSB_HOME}/outputs/scale-benchmark/spark-events
 mkdir -p "$EV"
 spark-submit --master spark://master:7077 --driver-memory 768m \
     --total-executor-cores 4 --executor-cores 2 --executor-memory 768m \
-    --conf spark.driver.host=master --conf spark.driver.bindAddress=192.168.0.226 \
+    --conf spark.driver.host=master --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} \
     --conf spark.driver.port=47000 --conf spark.driver.blockManager.port=47001 \
     --conf spark.blockManager.port=47111 --conf spark.port.maxRetries=0 \
     --conf spark.hadoop.dfs.client.use.datanode.hostname=true \

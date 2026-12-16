@@ -7,13 +7,14 @@ hosts reported by Spark so the two-node placement is visible in the log.
 Usage: spark-submit [--total-executor-cores N ...] scale_benchmark.py LABEL [BATCHES]
 """
 import csv
+import os
 import sys
 import time
 from pathlib import Path
 
 from pyspark.sql import SparkSession, functions as F
 
-sys.path.insert(0, "/home/hadoop/adsb")
+sys.path.insert(0, os.environ.get("ADSB_HOME", "/home/hadoop/adsb"))
 import geometry_features_batch as fixed  # noqa: E402
 
 SRC = "hdfs:///user/hadoop/adsb/runs/partition-egll-20261129T105236Z/partitioned"
@@ -42,7 +43,7 @@ try:
     print(f"label={label} batches={batches} windows={n_windows} cores_max={cores} "
           f"seconds={elapsed:.2f} app={sc.applicationId} hosts={hosts}", flush=True)
 
-    path = Path("/home/hadoop/adsb/outputs/scale-benchmark")
+    path = Path(os.environ.get("ADSB_HOME", "/home/hadoop/adsb")) / "outputs" / "scale-benchmark"
     path.mkdir(parents=True, exist_ok=True)
     new = not (path / "scaling.csv").exists()
     with open(path / "scaling.csv", "a", newline="") as f:

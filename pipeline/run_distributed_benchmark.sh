@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -euo pipefail
 
-cd /home/hadoop/adsb
+cd ${ADSB_HOME}
 
-export PYSPARK_PYTHON=/home/hadoop/.venvs/adsb-ml/bin/python
+export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
 export PYSPARK_DRIVER_PYTHON="$PYSPARK_PYTHON"
 
 RUN=distributed-$(date -u +%Y%m%dT%H%M%SZ)
@@ -53,7 +54,7 @@ do
         --conf spark.executor.instances="$C" \
         --conf spark.dynamicAllocation.enabled=false \
         --conf spark.driver.host=master \
-        --conf spark.driver.bindAddress=192.168.0.226 \
+        --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} \
         --conf spark.driver.port=47000 \
         --conf spark.driver.blockManager.port=47001 \
         --conf spark.blockManager.port=47111 \

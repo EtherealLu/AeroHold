@@ -1,13 +1,14 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -euo pipefail
 
 source /etc/profile.d/bigdata.sh
-cd /home/hadoop/adsb
+cd ${ADSB_HOME}
 
 RUN=${1:?}
 ROOT=hdfs:///user/hadoop/adsb/runs
 
-export PYSPARK_PYTHON=/home/hadoop/.venvs/adsb-ml/bin/python
+export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
 export PYSPARK_DRIVER_PYTHON=$PYSPARK_PYTHON
 
 submit() {

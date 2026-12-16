@@ -1,8 +1,9 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -eo pipefail
 
 source /etc/profile.d/bigdata.sh
-cd /home/hadoop/adsb
+cd ${ADSB_HOME}
 
 MULTI=${1:?}
 RUN=${2:?}

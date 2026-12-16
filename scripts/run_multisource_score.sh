@@ -1,13 +1,14 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -eo pipefail
 
 source /etc/profile.d/bigdata.sh
-cd /home/hadoop/adsb
+cd ${ADSB_HOME}
 
 DATASET=${1:?}
 RUN=${2:?}
 
-export PYSPARK_PYTHON=/home/hadoop/.venvs/adsb-ml/bin/python
+export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
 export PYSPARK_DRIVER_PYTHON=$PYSPARK_PYTHON
 
 mkdir -p "outputs/$RUN/spark-events"

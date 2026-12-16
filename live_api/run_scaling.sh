@@ -1,12 +1,13 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 # 同一份 EGLL 子集、同一份代码，只改变 executor 布局：4 核双节点 vs 1 核，交替各跑两轮
 set -eo pipefail
 source /etc/profile.d/bigdata.sh
-cd /home/hadoop/adsb
-export PYSPARK_PYTHON=/home/hadoop/.venvs/adsb-ml/bin/python
+cd ${ADSB_HOME}
+export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
 export PYSPARK_DRIVER_PYTHON=$PYSPARK_PYTHON
 BATCHES=${1:-8}
-EV=/home/hadoop/adsb/outputs/scale-benchmark/spark-events
+EV=${ADSB_HOME}/outputs/scale-benchmark/spark-events
 mkdir -p "$EV"
 COMMON=(--master spark://master:7077 --driver-memory 768m
     --conf spark.driver.host=master --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226}

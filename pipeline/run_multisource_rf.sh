@@ -1,13 +1,14 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -eo pipefail
 
 source /etc/profile.d/bigdata.sh
-cd /home/hadoop/adsb
+cd ${ADSB_HOME}
 
 DATASET=${1:?}
 RUN=${2:?}
 
-export PYSPARK_PYTHON=/home/hadoop/.venvs/adsb-ml/bin/python
+export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
 export PYSPARK_DRIVER_PYTHON=$PYSPARK_PYTHON
 
 mkdir -p "outputs/$RUN/spark-events"
@@ -19,7 +20,7 @@ spark-submit \
     --executor-memory 768m \
     --driver-memory 512m \
     --conf spark.driver.host=master \
-    --conf spark.driver.bindAddress=192.168.0.226 \
+    --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} \
     --conf spark.driver.port=47000 \
     --conf spark.driver.blockManager.port=47001 \
     --conf spark.blockManager.port=47111 \

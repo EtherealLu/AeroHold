@@ -25,7 +25,7 @@ def main():
     original=public/"index.html"
     data=public/"data"
     if not original.is_file() or not (data/"index.json").is_file():
-        parser.exit(1, "未找到现有 index.html 或 data/index.json，请从 /home/hadoop/adsb 运行。\n")
+        parser.exit(1, "未找到现有 index.html 或 data/index.json，请在仓库根目录运行（或设置 ADSB_HOME 指向数据目录）。\n")
     files=sorted(data.glob("flight_*.json"))
     if not files:
         parser.exit(1, "未找到真实航班 JSON，安装未执行。\n")

@@ -1,13 +1,14 @@
 #!/bin/bash
+ADSB_HOME=${ADSB_HOME:-${ADSB_HOME}}
 set -euo pipefail
 
 source /etc/profile.d/bigdata.sh
-cd /home/hadoop/adsb
+cd ${ADSB_HOME}
 
 RUN=${1:?}
 ROOT=hdfs:///user/hadoop/adsb/runs
 
-export PYSPARK_PYTHON=/home/hadoop/.venvs/adsb-ml/bin/python
+export PYSPARK_PYTHON=${ADSB_HOME}/.venvs/adsb-ml/bin/python
 export PYSPARK_DRIVER_PYTHON=$PYSPARK_PYTHON
 
 submit() {
@@ -19,7 +20,7 @@ submit() {
         --driver-memory 512m \
         --py-files geometry_features_batch.py \
         --conf spark.driver.host=master \
-        --conf spark.driver.bindAddress=192.168.0.226 \
+        --conf spark.driver.bindAddress=${MASTER_IP:-192.168.0.226} \
         --conf spark.driver.port=47000 \
         --conf spark.driver.blockManager.port=47001 \
         --conf spark.blockManager.port=47111 \
