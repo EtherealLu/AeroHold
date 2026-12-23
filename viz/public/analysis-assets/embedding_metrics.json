@@ -1,0 +1,1 @@
+[{"method":"PCA","trustworthiness":0.8983624175,"seconds":0.000697106,"explained_variance":0.8210260703},{"method":"t-SNE","trustworthiness":0.9910119858,"seconds":5.430730981,"explained_variance":null},{"method":"UMAP","trustworthiness":0.9836581006,"seconds":6.527245865,"explained_variance":null}]

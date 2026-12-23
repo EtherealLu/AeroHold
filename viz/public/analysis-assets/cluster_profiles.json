@@ -1,0 +1,1 @@
+[{"cluster":0,"windows":5037,"positive":75,"flights":2599,"mean_turn":171.1061924576,"mean_closure":0.5025516012,"mean_consistency":0.8937936236,"positive_rate":0.0148898154},{"cluster":1,"windows":30140,"positive":0,"flights":4362,"mean_turn":33.2727325108,"mean_closure":0.0416470282,"mean_consistency":0.5613006745,"positive_rate":0.0}]

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AeroHold · 流式检测</title>
+    <link rel="stylesheet" href="navigation.css">
+    <link rel="stylesheet" href="stream.css">
+    <script defer src="navigation.js"></script>
+    <script defer src="echarts.min.js"></script>
+    <script defer src="stream.js?v=sources"></script>
+</head>
+<body>
+    <div data-aerohold-nav="stream"></div>
+    <main>
+        <div class="page-heading">
+            <div><h1>流式检测</h1><p id="airport"></p></div>
+            <div class="source" role="status"><strong id="status">正在读取</strong><span id="event-time"></span></div>
+        </div>
+        <nav class="source" aria-label="流式数据来源" style="margin-bottom:10px">
+            <a href="stream.html" data-stream-source="current">当前作业</a>
+            <a href="stream.html?source=archive" data-stream-source="archive">在线实采留档</a>
+            <a href="stream.html?source=replay" data-stream-source="replay">离线回放</a>
+            <span id="method"></span>
+        </nav>
+        <dl class="metrics">
+            <div><dt>微批编号</dt><dd id="batch">—</dd></div>
+            <div><dt>本批有效位置数</dt><dd id="rows">—</dd></div>
+            <div><dt>近 60 秒活跃飞机</dt><dd id="aircraft">—</dd></div>
+            <div><dt>批处理耗时（ms）</dt><dd id="batch_ms">—</dd></div>
+            <div><dt>本次运行累计告警</dt><dd id="alerts_total">—</dd></div>
+        </dl>
+        <div class="stream-grid">
+            <section class="panel track-panel">
+                <h2>空域轨迹 <small id="window"></small></h2>
+                <div id="tracks" class="chart" aria-label="空域轨迹图"></div>
+                <div class="legend"><span>观测轨迹</span><span>候选盘旋区段</span><output id="track-selection" aria-live="polite"></output></div>
+            </section>
+            <section class="panel input-panel">
+                <h2>微批输入 <small>有效位置数</small></h2>
+                <div id="inputs" class="chart" aria-label="微批有效位置数柱状图"></div>
+            </section>
+            <section class="panel alert-panel">
+                <h2>盘旋告警 <small>时间降序 · UTC</small></h2>
+                <div id="alerts"></div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

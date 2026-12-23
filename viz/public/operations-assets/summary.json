@@ -1,0 +1,15 @@
+{
+  "airport": "EGLL",
+  "windows": 357920,
+  "positive_windows": 49615,
+  "events": 14786,
+  "holding_flights": 14676,
+  "total_waiting_hours": 2665.3572222222224,
+  "mean_duration_min": 10.815733351368412,
+  "median_duration_min": 10.066666666666666,
+  "p90_duration_min": 18.266666666666666,
+  "p95_duration_min": 20.316666666666666,
+  "max_duration_min": 65.41666666666667,
+  "peak_concurrent": 23,
+  "peak_time_utc": "2019-10-09 04:49:39"
+}

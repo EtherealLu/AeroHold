@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AeroHold · 机场空中等待监测</title>
+    <link rel="stylesheet" href="navigation.css">
+    <script defer src="navigation.js"></script>
+    <style>
+        * {box-sizing:border-box}
+        body {margin:0;background:var(--aero-bg);color:var(--aero-text);font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+        main {max-width:1080px;padding:38px 20px;margin:auto}
+        h1 {margin:0 0 24px;font-size:28px}
+        .destinations {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+        .card {display:block;padding:18px 20px;background:white;border:1px solid var(--aero-line);text-decoration:none;color:inherit}
+        .card:hover,.card:focus-visible {border-color:var(--aero-accent);background:#f6faf9}
+        .card h2 {margin:0 0 9px;font-size:17px;color:#155e62}
+        .card p {margin:0;color:var(--aero-muted)}
+    </style>
+</head>
+<body>
+    <div data-aerohold-nav="home"></div>
+    <main>
+        <h1>机场空中等待监测</h1>
+        <div class="destinations">
+            <a class="card" href="screen.html"><h2>历史回放</h2><p>历史等待统计、事件筛选与航迹回放</p></a>
+            <a class="card" href="screen.html?mode=api"><h2>API 采集</h2><p>ADS-B 采集记录、清洗统计与批处理候选事件</p></a>
+            <a class="card" href="stream.html"><h2>流式检测</h2><p>微批输入、空域轨迹与盘旋告警</p></a>
+            <a class="card" href="dashboard.html"><h2>分析工作台</h2><p>时空热点、数据治理与算法评价</p></a>
+        </div>
+    </main>
+</body>
+</html>

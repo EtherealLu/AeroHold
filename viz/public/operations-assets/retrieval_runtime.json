@@ -1,0 +1,1 @@
+[{"dataset":"egll_test","windows":53922,"queries":4291,"trigger_rate":0.0795779088,"retrieval_seconds":25.746519695},{"dataset":"eglc_transfer","windows":35180,"queries":217,"trigger_rate":0.0061682774,"retrieval_seconds":1.328403809}]

@@ -1,0 +1,17 @@
+﻿model,job,stage,master_task,slave01_task,master_records,slave01_records,overlap_ms,scope,stage_name
+Multi-RF,29,58,246,245,18,18,1811,not_row_count,mapPartitions at RandomForest.scala:644
+Multi-RF,30,61,250,249,176810,176812,481,training_rows,mapPartitions at RandomForest.scala:644
+Multi-RF,31,64,253,254,176810,176812,626,training_rows,mapPartitions at RandomForest.scala:644
+Multi-RF,32,67,258,257,176810,176812,717,training_rows,mapPartitions at RandomForest.scala:644
+Multi-RF,33,70,261,262,176810,176812,866,training_rows,mapPartitions at RandomForest.scala:644
+Multi-RF,34,73,265,266,176810,176812,989,training_rows,mapPartitions at RandomForest.scala:644
+Multi-RF,35,76,270,269,176810,176812,1514,training_rows,mapPartitions at RandomForest.scala:644
+Multi-RF,36,79,274,273,176810,176812,1795,training_rows,mapPartitions at RandomForest.scala:644
+Balanced-RF,55,123,428,427,18,18,1944,not_row_count,mapPartitions at RandomForest.scala:644
+Balanced-RF,56,126,432,431,176810,176812,599,training_rows,mapPartitions at RandomForest.scala:644
+Balanced-RF,57,129,436,435,176810,176812,570,training_rows,mapPartitions at RandomForest.scala:644
+Balanced-RF,58,132,439,440,176810,176812,813,training_rows,mapPartitions at RandomForest.scala:644
+Balanced-RF,59,135,443,444,176810,176812,942,training_rows,mapPartitions at RandomForest.scala:644
+Balanced-RF,60,138,448,447,176810,176812,1319,training_rows,mapPartitions at RandomForest.scala:644
+Balanced-RF,61,141,452,451,176810,176812,1299,training_rows,mapPartitions at RandomForest.scala:644
+Balanced-RF,62,144,455,456,176810,176812,1629,training_rows,mapPartitions at RandomForest.scala:644

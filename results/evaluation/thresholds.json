@@ -1,0 +1,17 @@
+{
+  "Single-RF": {
+    "threshold_bin": 33,
+    "threshold": 0.33,
+    "macro_f1": 0.6274139597301994
+  },
+  "Multi-RF": {
+    "threshold_bin": 52,
+    "threshold": 0.52,
+    "macro_f1": 0.628109534888323
+  },
+  "Balanced-RF": {
+    "threshold_bin": 42,
+    "threshold": 0.42,
+    "macro_f1": 0.6331947856791728
+  }
+}
